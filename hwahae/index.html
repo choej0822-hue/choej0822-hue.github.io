@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 화해할까</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 쑥스럽고 다정한 사과, 짧은 말투
+   IDEA: 손편지 봉투 하나 + 누르면 터지는 큰 버튼
+   PICTURE: 노을빛 하늘 아래 우산 쓴 두 사람, 화해하면 비가 그치고 하트
+   COLOUR/TYPE: 살구 노을 + 장미색 포인트, Gaegu 손글씨 + Gowun Dodum
+   LAYOUT: 한 화면 한 장면, 모바일 세로 기준 */
+:root{color-scheme:light dark;--bg:light-dark(#fff3ea,#2a1b22);--bg2:light-dark(#ffd9c4,#3b2430);--ink:light-dark(#4a2a2f,#fbe9e4);--soft:light-dark(#8a5a5f,#d9b8b5);--rose:#e8506b;--rose2:light-dark(#ffb3c0,#7d3346);--card:light-dark(#fffaf6,#35232b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 70%);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:28px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:100dvh;justify-content:center}
+h1{font:700 clamp(34px,9vw,48px)/1.05 "Gaegu",cursive;margin:0;text-align:center;text-wrap:balance}
+.sub{margin:0;color:var(--soft);text-align:center}
+.scene{width:100%;aspect-ratio:1/0.82;position:relative;border-radius:28px;overflow:hidden;background:var(--card);box-shadow:0 18px 40px -20px rgba(120,40,50,.45)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.rain line{stroke:light-dark(#9ab0c8,#6d7f99);stroke-width:2;stroke-linecap:round;animation:fall .9s linear infinite}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.made .rain{opacity:0;transition:opacity 1s}
+.sun{opacity:0;transition:opacity 1.2s}.made .sun{opacity:1}
+.cloud{transition:transform 1.4s ease,opacity 1.4s}.made .cloud{transform:translateX(-140px);opacity:0}
+.mid{opacity:0;transition:opacity .6s .5s}.made .mid{opacity:1}
+.gap{transition:transform 1s cubic-bezier(.3,1.4,.5,1)}.made .gL{transform:translateX(34px)}.made .gR{transform:translateX(-34px)}
+</style>
+<main class="wrap" id="app">
+  <h1 id="title">우리 화해할까?</h1>
+  <p class="sub" id="sub">아까는 내가 미안했어. 아래 버튼 한 번만 눌러줘.</p>
+
+  <div class="scene" id="scene" aria-hidden="true">
+    <svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9a8"/><stop offset="1" stop-color="#ffe9dc"/></linearGradient>
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a98f"/><stop offset="1" stop-color="#e48a74"/></linearGradient>
+        <g id="drop"><line x1="0" y1="0" x2="-4" y2="12"/></g>
+      </defs>
+      <rect width="400" height="330" fill="url(#sky)"/>
+      <circle class="sun" cx="300" cy="90" r="46" fill="#ffd27a"/>
+      <circle class="sun" cx="300" cy="90" r="70" fill="#ffd27a" opacity=".25"/>
+      <g class="cloud" fill="#cfd6e2">
+        <ellipse cx="200" cy="70" rx="120" ry="34"/><ellipse cx="140" cy="58" rx="60" ry="34"/><ellipse cx="250" cy="52" rx="66" ry="38"/>
+      </g>
+      <path d="M0 250 Q100 225 200 245 T400 238 V330 H0Z" fill="url(#ground)"/>
+      <g class="rain" id="rain"></g>
+      <!-- 왼쪽 사람 -->
+      <g class="gap gL">
+        <path d="M86 196 Q130 150 174 196Z" fill="#7aa0c9"/><line x1="130" y1="170" x2="130" y2="236" stroke="#5b4a4a" stroke-width="3"/>
+        <circle cx="122" cy="214" r="15" fill="#ffe0cc"/><path d="M107 212 Q122 190 137 212Z" fill="#4a2a2f"/>
+        <rect x="108" y="228" width="28" height="36" rx="12" fill="#6c8fb8"/>
+        <circle cx="117" cy="215" r="1.8" fill="#4a2a2f"/><circle cx="127" cy="215" r="1.8" fill="#4a2a2f"/>
+      </g>
+      <!-- 오른쪽 사람 -->
+      <g class="gap gR">
+        <path d="M226 196 Q270 150 314 196Z" fill="#f08a9c"/><line x1="270" y1="170" x2="270" y2="236" stroke="#5b4a4a" stroke-width="3"/>
+        <circle cx="278" cy="214" r="15" fill="#ffe0cc"/><path d="M261 216 Q278 184 295 216 L295 232 L289 222 L267 222 L261 232Z" fill="#6a3a3a"/>
+        <rect x="264" y="228" width="28" height="36" rx="12" fill="#e8506b"/>
+        <circle cx="273" cy="215" r="1.8" fill="#4a2a2f"/><circle cx="283" cy="215" r="1.8" fill="#4a2a2f"/>
+      </g>
+      <path class="mid" d="M200 150 c-10-14-30-6-22 10 l22 20 22-20 c8-16-12-24-22-10z" fill="#e8506b"/>
+    </svg>
+  </div>
+</main>
+
+<style>
+.btns{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;position:relative;min-height:70px}
+.yes{font:700 24px "Gaegu",cursive;color:#fff;background:var(--rose);border:0;border-radius:999px;padding:16px 38px;min-height:56px;cursor:pointer;box-shadow:0 10px 22px -10px var(--rose),inset 0 -4px 0 rgba(0,0,0,.12);transition:transform .15s}
+.yes:active{transform:scale(.95)}
+.yes:focus-visible,.no:focus-visible,.ghost:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.no{font:16px "Gowun Dodum",sans-serif;color:var(--soft);background:transparent;border:1.5px solid var(--rose2);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;transition:transform .25s ease}
+.hint{font-size:14px;color:var(--soft);min-height:22px;margin:0;text-align:center}
+</style>
+<div class="wrap" style="min-height:0;padding-top:0" id="ask">
+  <div class="btns">
+    <button class="yes" id="yes">화해하기 💗</button>
+  </div>
+</div>
+
+<style>
+.done{display:none;max-width:520px;margin:0 auto;padding:0 18px 48px}
+.done.show{display:block;animation:up .7s ease both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cert{background:var(--card);border-radius:22px;padding:26px 22px;border:2px dashed var(--rose2);text-align:center}
+.cert h2{font:700 32px/1.1 "Gaegu",cursive;margin:0 0 6px;color:var(--rose)}
+.cert p{margin:6px 0}
+.rules{text-align:start;margin:16px auto 6px;padding:0;list-style:none;max-width:340px}
+.rules li{padding:8px 0;border-bottom:1px dashed var(--rose2)}
+.rules li:last-child{border:0}
+.stamp{display:inline-block;margin-top:14px;font:700 20px "Gaegu",cursive;color:var(--rose);border:3px solid var(--rose);border-radius:50%;width:92px;height:92px;line-height:1.1;padding-top:22px;transform:rotate(-12deg)}
+.ghost{margin-top:18px;background:none;border:0;color:var(--soft);text-decoration:underline;font:15px "Gowun Dodum",sans-serif;min-height:44px;cursor:pointer}
+</style>
+<section class="done" id="done">
+  <div class="cert">
+    <h2>화해 완료</h2>
+    <p id="when"></p>
+    <p>이 순간부로 우리는 다시 사이좋은 걸로 합니다.</p>
+    <div class="stamp">화해<br>인증</div>
+  </div>
+  <div style="text-align:center"><button class="ghost" id="again">처음으로</button></div>
+</section>
+
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const scene=$('scene'),yes=$('yes');
+
+// 빗방울
+const rain=$('rain');let r='';
+for(let i=0;i<46;i++){const x=Math.round(Math.random()*420),y=Math.round(Math.random()*240+10),d=(Math.random()*.9).toFixed(2);r+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+12}" style="animation-delay:-${d}s"/>`}
+rain.innerHTML=r;
+
+
+// 하트 터뜨리기
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+function heart(x,y,s,c,a){cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.scale(s,s);cx.fillStyle=c;cx.beginPath();cx.moveTo(0,4);cx.bezierCurveTo(-10,-6,-6,-14,0,-8);cx.bezierCurveTo(6,-14,10,-6,0,4);cx.fill();cx.restore()}
+function burst(){
+  const b=yes.getBoundingClientRect(),ox=(b.left+b.width/2)*devicePixelRatio,oy=(b.top+b.height/2)*devicePixelRatio;
+  const cols=['#e8506b','#ff8fa3','#ffb3c0','#ffd27a','#ff6f61'];
+  for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,v=(3+Math.random()*9)*devicePixelRatio;parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*devicePixelRatio,s:(1+Math.random()*1.6)*devicePixelRatio,c:cols[i%5],l:1})}
+  if(!raf)tick();
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.985;p.l-=.009;heart(p.x,p.y,p.s,p.c,Math.max(p.l,0))});
+  parts=parts.filter(p=>p.l>0);
+  raf=parts.length?requestAnimationFrame(tick):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+// 화해하기
+yes.addEventListener('click',()=>{
+  scene.classList.add('made');
+  $('title').textContent='화해 성공!';
+  $('sub').textContent='고마워. 이제 비 그쳤다 ☀️';
+  const d=new Date();
+  $('when').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${String(d.getMinutes()).padStart(2,'0')}분`;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)burst();
+  $('ask').style.display='none';
+  $('done').classList.add('show');
+  setTimeout(()=>$('done').scrollIntoView({behavior:'smooth',block:'center'}),500);
+});
+
+$('again').addEventListener('click',()=>{
+  scene.classList.remove('made');
+  $('title').textContent='우리 화해할까?';
+  $('sub').textContent='아까는 내가 미안했어. 아래 버튼 한 번만 눌러줘.';
+  $('ask').style.display='';$('done').classList.remove('show');
+  
+  scrollTo({top:0,behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
