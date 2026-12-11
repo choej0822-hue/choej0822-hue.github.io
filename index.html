@@ -419,6 +419,32 @@ a{color:inherit}
 .must.warn{background:var(--surface-2);border:1px dashed var(--sun)}
 .must em{font-style:normal;color:var(--sun-ink);font-weight:600}
 @media (max-width:350px){.beta{display:none}.t-actions button{font-size:12.5px;gap:4px}}
+/* v18: three header buttons, returning visitors, shared courses, swap, search */
+@media (max-width:389px){.beta{display:none}}
+@media (max-width:340px){.top{gap:6px}.icon-btn{width:38px;height:38px}}
+.returning .lede{display:none}
+.returning .hero{font-size:27px;margin-bottom:12px}
+.returning .hero br{display:none}
+.shared-bar{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 10px 10px 14px;background:var(--sea-soft);border:1px solid var(--line);border-radius:var(--r-sm);font-size:12.5px;color:var(--ink-2)}
+.shared-bar span{min-width:0}
+.shared-bar b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:1px}
+.shared-bar button{margin-left:auto;flex:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 12.5px var(--font-body);cursor:pointer;min-height:36px;white-space:nowrap}
+.shared-bar + .ticket{margin-top:12px}
+.stop.flash .body{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{background:var(--sun-soft)}100%{background:transparent}}
+.stop .body{border-radius:10px}
+.q-field input{font-size:16px}
+.q-sug{margin-top:12px}
+.q-count{font-size:12.5px;color:var(--ink-3);margin:12px 0 4px;min-height:1em}
+.q-list{list-style:none;margin:0;padding:0;display:grid}
+.q-item{appearance:none;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;color:var(--ink);font:inherit;cursor:pointer;min-height:52px}
+.q-item .cdot{width:9px;height:9px}
+.q-main{min-width:0;display:grid;gap:2px}
+.q-main b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-main small{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-lv{font-size:11.5px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:3px 8px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.q-lv.locked{color:var(--ink-3)}
+.q-lv svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6}
 @media (max-height:500px){.map-ui{grid-auto-flow:column}.compass{display:none}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -440,6 +466,9 @@ a{color:inherit}
     </div>
     <span class="beta">서울 베타</span>
     <span class="spacer"></span>
+    <button class="icon-btn" id="btn-search" type="button" aria-label="장소 찾기">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.6"/><path d="m13 13 4.2 4.2"/></svg>
+    </button>
     <button class="icon-btn" id="btn-theme" type="button" aria-label="화면 밝기 고르기"></button>
     <button class="icon-btn" id="btn-about" type="button" aria-label="혼자놀자 안내 보기">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5"/><circle cx="10" cy="6.2" r=".6" fill="currentColor"/></svg>
@@ -2174,13 +2203,21 @@ function buildCourse(o) {
   const closedToday = PLACES.filter(p => !p.generic && !hoursOn(p, o.date) && p.moods.includes(o.mood) && p.lv <= o.lvMax && haversine(o.start, p) < 6
     && p.cost <= o.budget && (!o.rain || p.indoor || p.covered))
     .sort((a, b) => haversine(o.start, a) - haversine(o.start, b));
-  while (stops.length < maxStops && endLimit - t >= 25) {
+  /* o.fixed: stops that are already decided (a shared course, or the part of a course kept when one stop is swapped).
+     They go in as they are, in order; only their times are worked out. o.fixedAll: nothing after them. */
+  const fixed = Array.isArray(o.fixed) ? o.fixed : [];
+  while (stops.length < fixed.length || (!o.fixedAll && stops.length < maxStops && endLimit - t >= 25)) {
+    const forced = stops.length < fixed.length ? fixed[stops.length] : null;
+    const soft = !forced;
     let best = null;
     for (const p of PLACES) {
-      if (used.has(p.id) || p.lv > o.lvMax || p.cost > left) continue;
-      if (o.rain && !(p.indoor || p.covered)) continue;
-      const hrs = hoursOn(p, o.date);
-      if (!hrs) continue;
+      if (forced ? p.id !== forced : (o.ban && o.ban.has(p.id))) continue;
+      /* the swapped slot itself takes something new, not the next stop moved up */
+      if (!forced && o.slotBan && stops.length === fixed.length && o.slotBan.has(p.id)) continue;
+      if (used.has(p.id) || (soft && (p.lv > o.lvMax || p.cost > left))) continue;
+      if (soft && o.rain && !(p.indoor || p.covered)) continue;
+      let hrs = hoursOn(p, o.date);
+      if (!hrs) { if (soft) continue; hrs = [0, 1440]; }
       let tr, at;
       if (p.generic) {
         const u = nearUrban(pos);
@@ -2189,25 +2226,25 @@ function buildCourse(o) {
         at = { lat: pos.lat, lon: pos.lon, near: u };
       } else { tr = travel(pos, p, o.move); at = p; }
       /* no 25-minute-plus walks and no 45-minute-plus hops in a day out */
-      if ((tr.mode === 'walk' && tr.min > 25) || tr.min > 45) continue;
+      if (soft && ((tr.mode === 'walk' && tr.min > 25) || tr.min > 45)) continue;
       const arrive = t + tr.min;
       const begin = Math.max(arrive, hrs[0]);
       const wait = begin - arrive;
-      if (wait > 20) continue;
+      if (soft && wait > 20) continue;
       const close = hrs[1];
-      if (p.lastEntry && begin > close - p.lastEntry) continue;
+      if (soft && p.lastEntry && begin > close - p.lastEntry) continue;
       const tg = p.tags || [];
       const outdoor = !p.indoor && !p.covered;
       let stay = Math.min(stayFor(p), close - begin, Math.min(NIGHT_END, endLimit + (hardEnd ? 0 : 10)) - begin);
       /* hills and trails: be back down before sunset; unlit outdoor spots: done by dusk */
       if (tg.includes('day')) stay = Math.min(stay, sunset - 10 - begin);
       else if (outdoor && !tg.includes('night')) stay = Math.min(stay, sunset + 30 - begin);
-      if (stay < p.min) continue;
+      if (stay < p.min) { if (soft) continue; stay = p.min; }
       /* after dusk only lit night spots outdoors, and nothing outdoors after 21:30 */
-      if (outdoor && begin >= sunset + 30 && !tg.includes('night')) continue;
-      if (outdoor && begin >= 1290) continue;
+      if (soft && outdoor && begin >= sunset + 30 && !tg.includes('night')) continue;
+      if (soft && outdoor && begin >= 1290) continue;
       /* eat at meal times when the course still reaches one */
-      if (p.meal && !inMealTime(begin) && mealTimeAhead(begin, endLimit)) continue;
+      if (soft && p.meal && !inMealTime(begin) && mealTimeAhead(begin, endLimit)) continue;
       let s = 0;
       const mi = p.moods.indexOf(o.mood);
       if (mi === 0) s += 7.5; else if (mi > 0) s += 5.5;
@@ -2239,6 +2276,8 @@ function buildCourse(o) {
       /* don't zig-zag back to an area the course already left */
       if (!p.generic && stops.slice(0, -1).some(x => haversine(x.at, p) < 1.2)) s -= 3;
       if (o.must === p.id) s += 40;
+      /* one stop swapped: keep the rest of the old course where it still fits */
+      if (o.prefer && o.prefer.has(p.id)) s += 12;
       /* '다른 코스': steer away from places the last courses already showed */
       if (o.avoid && o.avoid.has(p.id) && o.must !== p.id) s -= p.generic ? 3 : 14;
       s += rnd() * 3;
@@ -2287,7 +2326,10 @@ function mustWhy(o) {
   if (!p.generic && travel(o.start, p, o.move).min > 45) return 'far';
   return 'time';
 }
-function dayWord(o) { return (o.dayOffset ? '내일' : '오늘') + '(' + DOW[o.date.getDay()] + ')'; }
+function dayWord(o) {
+  const w = !o.dayOffset ? '오늘' : o.dayOffset === 1 ? '내일' : (o.date.getMonth() + 1) + '월 ' + o.date.getDate() + '일';
+  return w + '(' + DOW[o.date.getDay()] + ')';
+}
 function courseNotes(c) {
   const o = c.o, n = [];
   if (o.shifted) n.push(o.shifted);
@@ -2331,7 +2373,7 @@ const KEY_OPTS = 'honjanolja.opts.v1', KEY_FAVS = 'honjanolja.favs.v1';
 const FEEDBACK_URL = '';
 /* set before launch to collect 혼놀 정보 reports: the Google Form pre-filled link (README '혼놀 정보 제보 연결하기').
    Left empty, the report button stays hidden on the site. */
-const REPORT_PREFILL_URL = '';
+const REPORT_PREFILL_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScIEJPU_RiMpQ-B7GadS9tvMkZcwV4Ti1okm6xeJjkV4XJChQ/viewform?usp=pp_url&entry.643773473=PLACE&entry.1193376622=TAGS&entry.262717139=LEVEL&entry.903011107=WHEN&entry.1177635812=TIP';
 function readStore(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 let storeWarned = false;
 function writeStore(k, v) {
@@ -2374,6 +2416,14 @@ function clampLv() { if (pick('lv', state.lv).max > myLevel()) { state.lv = 'l' 
 clampLv();
 let seed =7 + Math.floor(Math.random() * 9000);
 let course = null;
+/* places swapped out of the current course, so '바꾸기' keeps finding new ones */
+let swapBan = new Set();
+/* a course opened from a friend's link: { past } while it is on screen, and the options it replaced */
+let shared = null, ownState = null;
+/* first visit or back again: returning visitors get the course higher up on the first screen */
+const KEY_SEEN = 'honjanolja.seen.v1';
+const returning = !!readStore(KEY_SEEN, null);
+writeStore(KEY_SEEN, todayKey());
 /* places the last few rerolls showed, so the next one goes somewhere else */
 let recentIds = [];
 let tab = 'course';
@@ -2472,6 +2522,8 @@ function showCourse() {
   if (courseOnMap) { courseOnMap = course; drawCourseOverlay(tab === 'map'); if (tab !== 'map') courseRefit = true; }
 }
 function reroll() {
+  leaveShared();
+  swapBan = new Set();
   if (course) {
     recentIds = course.stops.map(s => s.p.id).concat(recentIds).slice(0, 30);
     recentSigs.unshift(sigOf(course)); recentSigs.splice(8);
@@ -2483,8 +2535,109 @@ function reroll() {
 }
 function regenerate(newSeed) {
   if (newSeed) nextSeed();
+  leaveShared();
+  swapBan = new Set();
   course = buildNow();
   showCourse();
+}
+const SWAP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h10l-2.6-2.6M13.5 10.5h-10l2.6 2.6"/></svg>';
+/* replace one stop: keep the stops before it, find something else for its slot, and keep the later ones where they still fit */
+function swapStop(i) {
+  const c = course;
+  if (!c || !c.stops[i]) return;
+  const old = c.stops[i].p;
+  const ban = new Set(swapBan); ban.add(old.id);
+  const o = Object.assign({}, c.o, {
+    fixed: c.stops.slice(0, i).map(s => s.p.id), fixedAll: false, ban,
+    prefer: new Set(c.stops.slice(i + 1).map(s => s.p.id)),
+    slotBan: new Set(c.stops.slice(i + 1).map(s => s.p.id)),
+    must: c.o.must === old.id ? null : c.o.must,
+  });
+  const nc = buildCourse(o);
+  if (!nc.stops[i]) { toast('그 시간대엔 ' + josa(old.short, '을', '를') + ' 대신할 곳이 없어요'); return; }
+  swapBan = ban;
+  if (state.must === old.id) { state.must = null; saveOpts(); }
+  shared = null;
+  course = nc;
+  showCourse();
+  toast(old.short + ' 대신 ' + josa(nc.stops[i].p.short, '을', '를') + ' 넣었어요');
+  const row = document.querySelectorAll('#ticket .stop')[i];
+  if (row) {
+    row.classList.add('flash');
+    if (tab === 'course') row.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+    const b = row.querySelector('[data-swap]'); if (b) b.focus({ preventScroll: true });
+  }
+}
+/* ---- share links: ?c=1.<date>.<start minute>.<start>.<move>.<pace>.<dur>.<until>.<mood>.<budget>.<lv>.<rain>.<id~id~id> ---- */
+function encodeCourse(c) {
+  const o = c.o, d = o.date;
+  const idOf = (k, f, dflt) => (OPT[k].find(f) || { id: dflt }).id;
+  const ds = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  /* a GPS start is rounded to about 1 km so the link does not carry where you are */
+  const st = o.start.id === 'here' ? '@' + Math.round(o.start.lat * 100) + '_' + Math.round(o.start.lon * 100) : o.start.id;
+  return ['1', ds, o.startMin, st, o.move, o.pace, idOf('dur', x => x.min === o.durMin, state.dur),
+    o.untilMin ? idOf('until', x => x.h && x.h * 60 === o.untilMin, 'u0') : 'u0', o.mood, idOf('budget', x => x.won === o.budget, state.budget),
+    'l' + o.lvMax, o.rain ? 1 : 0, c.stops.map(s => s.p.id).join('~')].join('.');
+}
+function decodeShare(raw) {
+  const f = String(raw || '').split('.');
+  if (f[0] !== '1' || f.length !== 13) return null;
+  const [, ds, sm, st, move, pace, dur, until, mood, budget, lv, rain, list] = f;
+  const ok = (k, v) => OPT[k].some(x => x.id === v);
+  if (!/^\d{8}$/.test(ds) || !/^\d{1,4}$/.test(sm)) return null;
+  const date = new Date(+ds.slice(0, 4), +ds.slice(4, 6) - 1, +ds.slice(6, 8));
+  if (isNaN(date) || date.getDate() !== +ds.slice(6, 8)) return null;
+  const startMin = +sm;
+  if (startMin > 1440) return null;
+  if (![['move', move], ['pace', pace], ['dur', dur], ['until', until], ['mood', mood], ['budget', budget], ['lv', lv]].every(([k, v]) => ok(k, v))) return null;
+  let start = st, here = null;
+  const m = /^@(\d{4})_(\d{5})$/.exec(st);
+  if (m) {
+    here = { lat: +m[1] / 100, lon: +m[2] / 100 }; start = 'here';
+    if (here.lat < 37.40 || here.lat > 37.72 || here.lon < 126.74 || here.lon > 127.22) return null;
+  } else if (!ok('start', st)) return null;
+  const ids = [];
+  for (const id of list.split('~')) if (BY_ID[id] && !ids.includes(id)) ids.push(id);
+  if (!ids.length || ids.length > 12) return null;
+  return { date, startMin, here, ids, lvMax: pick('lv', lv).max,
+    st: { start, move, pace, dur, until, mood, budget, lv, rain: rain === '1' ? 'rain' : 'sun' } };
+}
+function shareUrl(c) {
+  const base = appUrl();
+  return base && c && c.stops.length ? base + '?c=' + encodeCourse(c) : base;
+}
+/* opened from a friend's link: show that exact course; the visitor's own options come back with 내 조건으로 짜기 */
+function openShared() {
+  let raw = null;
+  try { raw = new URLSearchParams(location.search).get('c'); } catch (e) { return false; }
+  if (!raw) return false;
+  try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* framed preview */ }
+  const sh = decodeShare(raw);
+  if (!sh) { setTimeout(() => toast('공유받은 코스를 열지 못해서 새 코스를 짰어요'), 400); return false; }
+  ownState = Object.assign({}, state);
+  Object.assign(state, sh.st, { must: null, day: 'today', when: 'now' });
+  if (sh.here) state.here = sh.here; else delete state.here;
+  clampLv();
+  renderOptions();
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const o = resolveOpts(Object.assign({}, state, { lv: sh.st.lv, avoid: [] }), now, seed);
+  Object.assign(o, { date: sh.date, startMin: sh.startMin, dayOffset: Math.round((sh.date - today) / 864e5), shifted: null, must: null,
+    fixed: sh.ids, fixedAll: true, lvMax: sh.lvMax });
+  const c = buildCourse(o);
+  if (!c.stops.length) { restoreOwnState(); return false; }
+  shared = { past: o.dayOffset < 0 };
+  course = c;
+  showCourse();
+  return true;
+}
+function leaveShared() { shared = null; ownState = null; }
+function restoreOwnState() {
+  if (!ownState) return;
+  for (const k of Object.keys(state)) delete state[k];
+  Object.assign(state, ownState);
+  ownState = null; shared = null;
+  clampLv();
+  renderOptions();
 }
 function pipsHTML(lv) { let h = '<span class="pips" aria-hidden="true">'; for (let i = 1; i <= 5; i++) h += '<i' + (i <= lv ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
 function searchQuery(p, at) {
@@ -2537,7 +2690,7 @@ function renderCourse() {
   /* a curfew or the night cut can leave far less than the chosen length: name it by what is left */
   const realLen = c.stops.length ? c.endMin - o.startMin : dur.min;
   const title = (realLen < dur.min * 0.7 ? fmtDur(realLen) : dur.label) + ' ' + mood.label + ' 코스';
-  $('#hero').innerHTML = (o.dayOffset ? '내일' : '오늘') + ', <em>혼자</em><br>어디 갈까?';
+  $('#hero').innerHTML = shared ? '친구가 보낸 <br><em>혼놀</em> 코스' : (o.dayOffset === 1 ? '내일' : '오늘') + ', <em>혼자</em> <br>어디 갈까?';
   $('#sr-status').textContent = c.stops.length ? '코스를 새로 짰어요: ' + title + ', ' + c.stops.length + '곳' : '이 조건으론 코스를 못 짰어요';
   const no = 'NO.' + seed.toString(36).toUpperCase().padStart(4, '0');
   if (!c.stops.length) {
@@ -2554,10 +2707,11 @@ function renderCourse() {
     const faved = favs.includes(p.id);
     const q = searchQuery(p, s.at);
     rows += '<li class="stop"><div class="time">' + fmtTime(s.begin) + '</div><div class="rail"><span class="dotn" style="--c:' + cat.c + '">' + (i + 1) + '</span></div><div class="body">' +
-      '<button type="button" class="stop-name" data-open="' + p.id + '">' + esc(p.name) + '</button>' +
+      '<button type="button" class="stop-name" data-open="' + p.id + '" data-at="' + i + '">' + esc(p.name) + '</button>' +
       '<div class="stop-meta">' + esc(cat.label) + ' · ' + fmtDur(s.stay) + ' · ' + fmtWon(p.cost) + ' · Lv.' + p.lv + (p.generic ? ' · ' + esc((s.at.near && s.at.near.name) || '') + ' 근처' : '') + '</div>' +
       '<p class="stop-tip">' + esc(p.tip) + '</p>' +
       '<div class="stop-links">' +
+        '<button type="button" class="mini" data-swap="' + i + '" aria-label="' + esc(p.short) + ' 대신 다른 곳으로 바꾸기">' + SWAP + '바꾸기</button>' +
         stampBtn(p.id, 'mini stampbtn') +
         (p.generic ? '' : '<button type="button" class="mini" data-mapto="' + p.id + '" aria-label="' + esc(p.short) + ' 지도에서 보기">지도</button>') +
         '<a class="mini" href="' + naverUrl(q) + '" target="_blank" rel="noopener">네이버 지도</a>' +
@@ -2566,7 +2720,10 @@ function renderCourse() {
       '</div></div></li>';
   });
   rows += '<li class="edge"><div class="time">' + fmtTime(c.endMin) + '</div><div class="rail"><span class="dotn flag" aria-hidden="true"></span></div><div class="body">코스 끝<small>여기서 자유 해산</small></div></li>';
-  box.innerHTML = '<article class="ticket" id="ticket" aria-label="' + esc(title) + '">' +
+  const sharedBar = shared ? '<div class="shared-bar"><span><b>친구가 공유한 코스예요</b>' +
+      (shared.past ? dayWord(o) + ' 기준이라 운영시간은 다시 확인해 주세요' : '바꾸기·도장·찜 다 그대로 쓸 수 있어요') + '</span>' +
+      '<button type="button" id="shared-mine">내 조건으로 짜기</button></div>' : '';
+  box.innerHTML = sharedBar + '<article class="ticket" id="ticket" aria-label="' + esc(title) + '">' +
     '<div class="t-head"><div class="t-kicker"><span>혼놀 승차권 · 1인</span><span>' + no + '</span></div>' +
     '<h2 class="t-title">' + esc(title) + '</h2>' +
     '<p class="t-sub">' + esc(dayWord(o)) + ' ' + fmtTime(o.startMin) + ' 출발 · ' + esc(o.start.name) + ' · ' + esc(pick('move', state.move).label) +
@@ -2589,6 +2746,8 @@ function renderCourse() {
   renderMust();
   $('#act-map').addEventListener('click', () => { courseOnMap = course; switchTab('map'); drawCourseOverlay(true); });
   $('#act-share').addEventListener('click', shareCourse);
+  const sm = $('#shared-mine');
+  if (sm) sm.addEventListener('click', () => { restoreOwnState(); regenerate(true); toast('내 조건으로 새 코스를 짰어요'); });
 }
 function startName(o) {
   if (o.start.id !== 'here') return o.start.name;
@@ -2603,6 +2762,7 @@ function courseText(c) {
     dayWord(o) + ' ' + fmtTime(o.startMin) + ' 출발 · ' + startName(o)];
   c.stops.forEach((s, i) => lines.push('  ↓ ' + legPlain(s), fmtTime(s.begin) + ' ' + (i + 1) + '. ' + s.p.name + ' (' + fmtDur(s.stay) + ')'));
   lines.push(fmtTime(c.endMin) + ' 코스 끝');
+  if (appUrl()) lines.push('', '링크를 누르면 이 코스가 그대로 열려요 👇');
   return lines.join('\n');
 }
 /* the public web address, only when running as its own site (not inside a preview frame) */
@@ -2611,7 +2771,7 @@ function appUrl() {
   return '';
 }
 function shareCourse() {
-  const text = courseText(course), url = appUrl();
+  const text = courseText(course), url = shareUrl(course);
   if (navigator.share) {
     const data = url ? { title: '혼자놀자', text, url } : { title: '혼자놀자', text };
     navigator.share(data).catch(err => { if (!err || err.name !== 'AbortError') copyCourse(); });
@@ -2620,12 +2780,12 @@ function shareCourse() {
   copyCourse();
 }
 function copyCourse() {
-  const url = appUrl();
+  const url = shareUrl(course);
   const text = courseText(course) + (url ? '\n' + url : '');
   const fallback = () => openSheet('<div class="about"><h2 id="sheet-title">코스 복사</h2><p class="s-info">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea class="copybox" id="copybox" readonly>' + esc(text) + '</textarea></div>', () => { const ta = $('#copybox'); ta.focus(); ta.select(); });
   try {
     if (!navigator.clipboard || !navigator.clipboard.writeText) { fallback(); return; }
-    navigator.clipboard.writeText(text).then(() => toast('코스를 복사했어요. 카톡에 붙여 넣어 보세요.'), fallback);
+    navigator.clipboard.writeText(text).then(() => toast('코스와 링크를 복사했어요. 카톡에 붙여 넣어 보세요.'), fallback);
   } catch (e) { fallback(); }
 }
 let toastTimer = 0;
@@ -2829,14 +2989,16 @@ function todayHoursText(p, date) {
   if (h[0] === 0 && h[1] >= 1440) return '상시';
   return fmtTime(h[0]) + '–' + (h[1] >= 1440 ? '24:00' : fmtTime(h[1]));
 }
-function openPlace(id) {
+function openPlace(id, at) {
   const p = BY_ID[id]; if (!p) return;
   const cat = CATS[p.cat], faved = favs.includes(id);
   const from = state.start === 'here' && state.here ? state.here : pick('start', state.start);
-  const q = searchQuery(p, p.generic ? { near: nearUrban(from) } : null);
+  /* a '동네 어디서나' stop opened from the course: look it up around that stop, not around the start */
+  const near = p.generic ? ((at && at.near) || nearUrban(from)) : null;
+  const q = searchQuery(p, p.generic ? { near } : null);
   const locked = p.lv > myLevel();
   const day = course ? course.o.date : new Date(), dayLabel = course && course.o.dayOffset ? dayWord(course.o) + ' 운영' : '오늘 운영';
-  const html = '<p class="s-eyebrow"><span class="cdot" style="--c:' + cat.c + '"></span>' + esc(cat.label) + ' · ' + esc(p.area) + '</p>' +
+  const html = '<p class="s-eyebrow"><span class="cdot" style="--c:' + cat.c + '"></span>' + esc(cat.label) + ' · ' + esc(near ? near.name + ' 근처' : p.area) + '</p>' +
     '<h2 class="s-title" id="sheet-title">' + esc(p.name) + '</h2>' +
     '<div class="s-lv">혼놀&nbsp;' + pipsHTML(p.lv) + 'Lv.' + p.lv + ' ' + esc(LEVELS[p.lv].name) + '</div>' +
     '<dl class="facts">' +
@@ -2856,7 +3018,7 @@ function openPlace(id) {
       '<a class="btn" href="' + naverUrl(q) + '" target="_blank" rel="noopener">네이버 지도</a>' +
       '<a class="btn" href="' + kakaoUrl(q) + '" target="_blank" rel="noopener">카카오맵</a>' +
     '</div>' +
-    '<p class="s-fine">' + (p.generic ? '특정 가게가 아니라 동네마다 있는 종류예요. 지도 앱에서 가까운 곳을 찾아보세요. ' : '') + '운영시간·요금은 바뀔 수 있어요. 가기 전에 한 번 확인해 주세요.</p>';
+    '<p class="s-fine">' + (p.generic ? '특정 가게가 아니라 동네마다 있는 종류예요. 지도 앱에서 가까운 곳을 찾아보세요. ' : '') + '사진·리뷰·지금 영업 중인지는 네이버 지도나 카카오맵에서 볼 수 있어요. 운영시간·요금은 바뀔 수 있으니 가기 전에 한 번 확인해 주세요.</p>';
   openSheet(html, () => {
     const rb = $('#s-report'); if (rb) rb.addEventListener('click', () => openReport(id));
     $('#s-must').addEventListener('click', () => {
@@ -2878,6 +3040,69 @@ function openPlace(id) {
     });
   }, () => { if (selected === id) { selected = null; scheduleRender(); } });
   if (!p.generic) { selected = id; scheduleRender(); }
+}
+/* ================= 장소 찾기 ================= */
+const normQ = x => String(x || '').toLowerCase().replace(/[\s·・,()\[\]\-/'’‘"]/g, '');
+let HAY = null;
+function hayOf(p) {
+  if (!HAY) {
+    HAY = {};
+    for (const q of PLACES) HAY[q.id] = {
+      name: normQ(q.name + ' ' + q.short),
+      rest: normQ([q.area, CATS[q.cat].label, q.q, (q.moods || []).map(m => pick('mood', m).label).join(' '), q.tip, q.info].join(' ')),
+    };
+  }
+  return HAY[p.id];
+}
+/* every word has to match somewhere; a few words mean a property rather than text */
+const Q_SPECIAL = { 무료: p => p.cost === 0, 공짜: p => p.cost === 0, 실내: p => !!p.indoor, 야외: p => !p.indoor && !p.covered, 비: p => !!(p.indoor || p.covered) };
+function searchPlaces(text) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = [];
+  for (const p of PLACES) {
+    const h = hayOf(p);
+    let score = 0, ok = true;
+    for (const w of words) {
+      if (Q_SPECIAL[w]) { if (Q_SPECIAL[w](p)) { score += 1; continue; } ok = false; break; }
+      const n = normQ(w);
+      if (!n) continue;
+      if (h.name.startsWith(n)) score += 6;
+      else if (h.name.includes(n)) score += 4;
+      else if (h.rest.includes(n)) score += 1;
+      else { ok = false; break; }
+    }
+    if (ok) out.push({ p, score: score - (p.generic ? 2 : 0) - (p.lv > myLevel() ? 0.5 : 0) });
+  }
+  return out.sort((a, b) => b.score - a.score || a.p.lv - b.p.lv || a.p.name.localeCompare(b.p.name, 'ko')).map(x => x.p);
+}
+const Q_SUGGEST = ['한강', '전시', '서점', '야경', '카페', '산책', '무료', '실내', '성수', '종로', '혼밥', '노을'];
+function searchRowHTML(p) {
+  const cat = CATS[p.cat], locked = p.lv > myLevel();
+  return '<li><button type="button" class="q-item" data-open="' + p.id + '">' +
+    '<span class="cdot" style="--c:' + cat.c + '"></span>' +
+    '<span class="q-main"><b>' + esc(p.name) + '</b><small>' + esc(p.generic ? '동네 어디서나' : p.area) + ' · ' + esc(cat.label) + ' · ' + fmtWon(p.cost) + '</small></span>' +
+    '<span class="q-lv' + (locked ? ' locked' : '') + '">' + (locked ? LOCK : '') + 'Lv.' + p.lv + '</span></button></li>';
+}
+function openSearch() {
+  const html = '<div class="about"><h2 id="sheet-title">장소 찾기</h2>' +
+    '<div class="field q-field"><label class="sr" for="q-in">장소 이름, 동네, 종류</label>' +
+    '<input id="q-in" type="search" placeholder="이름·동네·종류로 찾기 (예: 성수 카페)" autocomplete="off" enterkeyhint="search" maxlength="40"></div>' +
+    '<div class="chips q-sug" id="q-sug">' + Q_SUGGEST.map(w => '<button type="button" class="mini" data-q="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>' +
+    '<p class="q-count" id="q-count" role="status"></p><ul class="q-list" id="q-list"></ul></div>';
+  openSheet(html, () => {
+    const inp = $('#q-in'), list = $('#q-list'), count = $('#q-count');
+    const run = () => {
+      const v = inp.value, res = searchPlaces(v);
+      $('#q-sug').hidden = !!v.trim();
+      count.textContent = !v.trim() ? '' : res.length ? res.length + '곳을 찾았어요' + (res.length > 40 ? ' (40곳까지 보여 줘요)' : '') : '찾는 곳이 없어요. 다른 말로 찾아보세요.';
+      list.innerHTML = res.slice(0, 40).map(searchRowHTML).join('');
+    };
+    inp.addEventListener('input', run);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    $('#q-sug').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { inp.value = b.dataset.q; run(); inp.focus(); } });
+    setTimeout(() => inp.focus(), 60);
+  });
 }
 /* ================= 혼놀 정보 제보 ================= */
 /* reports go to the operator's Google Form; confirmed notes are copied by hand into a place's `solo` list */
@@ -2911,10 +3136,12 @@ function soloHTML(p) {
   if (p.generic) return '';
   const tags = (p.solo || []).map(id => SOLO_BY_ID[id]).filter(Boolean);
   const mode = reportMode();
+  /* nothing confirmed and no way to report: say nothing rather than show an empty box on every place */
+  if (!tags.length && mode === 'off') return '';
   const btn = mode === 'off' ? '' : '<button type="button" id="s-report">제보하기</button>';
   const body = tags.length
     ? '<div class="solo-tags">' + tags.map(t => '<span class="solo-tag' + (t.good ? '' : ' bad') + '">' + esc(t.short) + '</span>').join('') + '</div><p class="solo-src">다녀온 사람들의 제보로 확인한 정보예요.</p>'
-    : '<p class="solo-empty">아직 확인된 혼놀 정보가 없어요.' + (mode === 'off' ? '' : ' 다녀왔다면 1인석이나 분위기를 알려 주세요.') + '</p>';
+    : '<p class="solo-empty">' + (mode === 'off' ? '아직 확인된 혼놀 정보가 없어요.' : '다녀왔다면 1인석이나 분위기를 알려 주세요. 다음에 혼자 갈 사람한테 큰 도움이 돼요.') + '</p>';
   return '<div class="solo"><p class="solo-h"><span>혼놀 정보</span>' + btn + '</p>' + body + '</div>';
 }
 function openReport(id) {
@@ -2983,6 +3210,8 @@ function openAbout() {
       '<li>운영시간·요금은 2026년 10월 기준 국가유산청·서울시·각 시설 안내와 보도 내용을 참고했어요. 공휴일 휴무는 반영하지 못했고, 바뀔 수 있으니 가기 전에 한 번 확인해 주세요.</li>' +
       '<li>궁궐·선정릉은 만 24세 이하 무료고, 국립현대미술관도 청소년·대학생 무료 혜택이 있어요. 코스 비용은 일반 요금으로 계산해요.</li>' +
       '<li>다녀온 곳에 ‘다녀왔어요’를 누르면 도장이 찍혀요. 지금 레벨의 장소에 도장을 모으면 다음 혼놀 레벨이 열리고, 그 레벨 장소가 코스에 들어가요.</li>' +
+      '<li>코스에서 마음에 안 드는 곳은 ‘바꾸기’로 그곳만 다른 곳으로 바꿀 수 있어요. ‘공유’로 보낸 링크를 친구가 누르면 같은 코스가 그대로 열려요. 링크엔 코스와 출발역만 담기고, 내 위치에서 출발했다면 1km쯤 뭉갠 위치만 담겨요.</li>' +
+      '<li>위쪽 돋보기로 장소 이름·동네·종류를 찾을 수 있어요. ‘무료’, ‘실내’로도 찾아져요.</li>' +
       '<li>위쪽 해·달 버튼으로 화면을 밝게, 어둡게, 검정으로 고를 수 있어요. 처음엔 기기 설정을 따라가요.</li>' +
       '<li>찜, 도장, 설정은 이 기기에만 저장돼요. 회원가입도, 광고도 없어요. 아래 버튼으로 언제든 지울 수 있어요.</li>' +
       (reportMode() === 'off' ? '' : '<li>장소 정보의 ‘제보하기’로 1인석, 분위기 같은 혼놀 정보를 알려 줄 수 있어요. 보낸 내용은 확인한 뒤 앱에 반영해요.</li>') +
@@ -3564,8 +3793,14 @@ document.addEventListener('click', e => {
     document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(allOn || catOn.has(b.dataset.cat))));
     scheduleRender(); return;
   }
+  const sw = e.target.closest('[data-swap]');
+  if (sw) { if (Date.now() - lastTapAt > 450) { lastTapAt = Date.now(); swapStop(+sw.dataset.swap); } return; }
   const o = e.target.closest('[data-open]');
-  if (o) { openPlace(o.dataset.open); return; }
+  if (o) {
+    const st = o.dataset.at != null && course && course.stops[+o.dataset.at];
+    openPlace(o.dataset.open, st && st.p.id === o.dataset.open ? st.at : null);
+    return;
+  }
   const m = e.target.closest('[data-mapto]');
   if (m) { focusPlaceOnMap(m.dataset.mapto); return; }
   const fv = e.target.closest('[data-fav]');
@@ -3637,6 +3872,7 @@ $('#opts').addEventListener('submit', e => {
 });
 $('#btn-lv-help').addEventListener('click', openLadder);
 $('#btn-about').addEventListener('click', openAbout);
+$('#btn-search').addEventListener('click', openSearch);
 $('#btn-theme').addEventListener('click', openThemePicker);
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', paintTheme);
 paintTheme();
@@ -3653,7 +3889,8 @@ renderMyLevel();
 initMapDom();
 renderSaved();
 renderStamped();
-regenerate(false);
+if (returning) $('#app').classList.add('returning');
+if (!openShared()) regenerate(false);
 const startTab = (location.hash || '').replace('#', '');
 if (startTab === 'map' || startTab === 'saved') switchTab(startTab);
 })();
