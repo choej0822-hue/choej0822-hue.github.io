@@ -209,6 +209,10 @@ a{color:inherit}
 .stop-name{appearance:none;border:0;background:none;padding:0;text-align:left;font:600 16px/1.3 var(--font-body);color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .stop-meta{font-size:12.5px;color:var(--ink-2);margin-top:3px}
 .stop-tip{font-size:13.5px;color:var(--ink-2);margin:6px 0 0}
+.stop-solo{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.stop-solo span{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--sea-soft);color:var(--ink)}
+.stop-solo span.bad{background:var(--sun-soft);color:var(--sun-ink)}
+.stop-solo span.pick{background:none;border:1px solid var(--line);color:var(--ink-2)}
 .stop-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .mini{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 10px;text-decoration:none;cursor:pointer;color:var(--ink-2);line-height:1.2}
 .mini[aria-pressed="true"]{color:var(--sun-ink);border-color:var(--sun);background:var(--sun-soft)}
@@ -230,6 +234,19 @@ a{color:inherit}
 .lv-list b{font-size:14px}
 .lv-list p{margin:1px 0 0;font-size:12.5px;color:var(--ink-2)}
 .fine{font-size:12px;color:var(--ink-3);margin:18px 0 0}
+.news-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:600 13px var(--font-body);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.news-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.news-item{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;background:var(--surface)}
+.news-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:700}
+.news-top span{border-radius:999px;padding:2px 8px;background:var(--sea-soft);color:var(--ink)}
+.news-top .news-when{background:none;padding:0;color:var(--ink-3);font-weight:600}
+.news-top .news-soon{background:var(--sun-soft);color:var(--sun-ink)}
+.news-name{display:block;margin-top:6px;font-size:15.5px;font-weight:700;color:var(--ink);text-decoration:none}
+.news-meta{margin:3px 0 0;font-size:12.5px;color:var(--ink-2)}
+.news-solo{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+.news-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 
 /* map tab */
 .tab-map{display:flex;flex-direction:column;overflow:hidden}
@@ -353,6 +370,12 @@ a{color:inherit}
 .solo-tag{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--sea-soft);color:var(--ink)}
 .solo-tag.bad{background:var(--sun-soft);color:var(--sun-ink)}
 .solo-empty,.solo-src{margin:6px 0 0;font-size:12.5px;color:var(--ink-3)}
+.solo-picks{margin-top:10px}
+.solo-sub{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.solo-picks ul{margin:0;padding:0;list-style:none}
+.solo-picks li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 0;font-size:13.5px}
+.solo-picks a{font-weight:700;color:var(--sea);text-underline-offset:3px}
+.solo-picks li span{font-size:12.5px;color:var(--ink-3)}
 .report{display:grid;gap:16px;margin-top:12px}
 .field{display:grid;gap:7px}
 .field label{font-size:13px;font-weight:600;color:var(--ink-2)}
@@ -512,6 +535,14 @@ a{color:inherit}
         <div id="result"></div>
         <p class="sr" id="sr-status" role="status"></p>
 
+        <section class="news" id="news" aria-labelledby="news-h" hidden>
+          <h2 class="section-h" id="news-h">이번 주 혼놀 소식</h2>
+          <p class="section-p">성수·홍대·더현대·한남에서 지금 하는 팝업·전시예요. 끝난 건 알아서 빠져요.</p>
+          <div class="chips news-tabs" id="news-tabs" role="group" aria-label="동네 고르기"></div>
+          <ul class="news-list" id="news-list"></ul>
+          <p class="fine" id="news-fine"></p>
+        </section>
+
         <h2 class="section-h" id="levels-h">혼놀 레벨</h2>
         <p class="section-p">장소마다 혼자 가기 얼마나 쉬운지 다섯 단계로 매겼어요. 지금 레벨의 장소에 도장을 모으면 다음 레벨이 열리고, 코스엔 고른 레벨의 장소가 하나씩 들어가요.</p>
         <ul class="lv-list" id="lv-list"></ul>
@@ -655,7 +686,7 @@ const PLACES = [
     hours: { s: [660, 1320] },
     info: '골목은 무료 · 가게는 대부분 11시 이후',
     tip: '좁은 한옥 골목에 카페와 소품숍이 모여 있어요. 평일 낮이 덜 붐벼요.', q: '익선동 한옥거리' },
-  { id: 'gwangjang', name: '광장시장', short: '광장시장', area: '종로', cat: 'food', covered: true, lat: 37.5701, lon: 126.9996,
+  { id: 'gwangjang', solo: ['single'], picks: [{n: '순희네빈대떡', d: '녹두빈대떡 한 장부터 주문돼요', q: '순희네빈대떡 광장시장'}], name: '광장시장', short: '광장시장', area: '종로', cat: 'food', covered: true, lat: 37.5701, lon: 126.9996,
     stay: 50, min: 30, cost: 10000, lv: 2, moods: ['taste', 'fun'],
     hours: { s: [540, 1320] },
     info: '가게마다 다름 · 먹거리 약 1만원 안쪽',
@@ -959,7 +990,7 @@ const PLACES = [
     hours: { s: [720, 1320] },
     info: '골목 구경 무료 · 카페·작업실은 가게마다 다름',
     tip: '철공소 골목 사이사이에 작업실과 카페가 숨어 있어요. 낮엔 쇳소리, 저녁엔 조명이 분위기를 만들어요.', q: '문래창작촌' },
-  { id: 'noryangjin', name: '노량진수산시장 ‘혼회’', short: '노량진 혼회', area: '노량진', cat: 'food', meal: true, covered: true, lat: 37.5136, lon: 126.9406,
+  { id: 'noryangjin', solo: ['kiosk', 'single'], picks: [{n: '형제상회', d: '모둠회 1인 구성 · 키오스크 주문', q: '형제상회 노량진수산시장'}, {n: '이레상회', d: '제철 모둠회 1인분', q: '이레상회 노량진수산시장'}], name: '노량진수산시장 ‘혼회’', short: '노량진 혼회', area: '노량진', cat: 'food', meal: true, covered: true, lat: 37.5136, lon: 126.9406,
     stay: 60, min: 40, cost: 30000, lv: 4, moods: ['taste', 'fun'],
     hours: { s: [600, 1320] },
     info: '회 값 + 상차림비 · 혼자면 약 3만원 안팎',
@@ -1231,7 +1262,7 @@ const PLACES = [
     hours: { s: [600, 1200], dow: { 5: [600, 1320], 6: [600, 1320] } }, closed: [{ d: 1 }],
     info: '10–20시(금·토 22시) · 월요일 휴무 · 건물 안 카페를 같이 이용해요(음료 약 5천원) · 방문 전 확인',
     tip: '옛 채석장 절벽 위에서 동대문과 남산이 한눈에 보여요. 해 질 무렵 야경이 특히 예뻐요.', q: '창신숭인 채석장 전망대' },
-  { id: 'namdaemun', name: '남대문시장 칼국수골목', short: '칼국수골목', area: '남대문', cat: 'food', meal: true, covered: true, lat: 37.5593, lon: 126.9776,
+  { id: 'namdaemun', solo: ['single', 'meal'], name: '남대문시장 칼국수골목', short: '칼국수골목', area: '남대문', cat: 'food', meal: true, covered: true, lat: 37.5593, lon: 126.9776,
     stay: 35, min: 25, cost: 8000, lv: 2, moods: ['taste'],
     hours: { s: [480, 1140] }, closed: [{ d: 0 }],
     info: '칼국수 약 8천원 · 가게마다 다름 · 일요일 쉬는 가게가 많아요',
@@ -1256,7 +1287,7 @@ const PLACES = [
     hours: { s: [660, 1320] },
     info: '가게마다 다름 · 1인분 약 1만~1.5만원',
     tip: '우즈베키스탄·러시아 식당이 모여 있는 골목이에요. 샤슬릭이나 볶음밥 하나 시키면 혼자서도 해외여행 기분이에요.', q: '동대문 중앙아시아거리' },
-  { id: 'sindang', name: '신당동 떡볶이타운', short: '떡볶이타운', area: '신당동', cat: 'food', meal: true, lat: 37.5636, lon: 127.0170,
+  { id: 'sindang', picks: [{n: '우리집떡볶이', d: '혼밥 손님도 찾는 떡볶이·닭발집', q: '우리집떡볶이 신당동'}], name: '신당동 떡볶이타운', short: '떡볶이타운', area: '신당동', cat: 'food', meal: true, lat: 37.5636, lon: 127.0170,
     stay: 40, min: 25, cost: 10000, lv: 3, indoor: true, moods: ['taste', 'fun'],
     hours: { s: [660, 1320] },
     info: '즉석떡볶이 1인분 약 1만원 · 2인분부터 받는 집도 있으니 들어가기 전에 물어봐요',
@@ -1763,7 +1794,7 @@ const PLACES = [
     hours: { s: [600, 1140], dow: { 5: [600, 1320], 6: [600, 1320], 0: [600, 1200] } }, closed: [{ d: 1 }],
     info: '무료 · 화–목 10–19시, 금·토 10–22시, 일 10–20시 · 월요일 휴관',
     tip: '애벌레 모양 건물을 미디어아트와 쉼터로 바꾼 곳이에요. 3층 라운지에서 한강 보며 쉬기 좋아요.', q: '한강플플 뚝섬 자벌레' },
-  { id: 'coex_gourmet', name: '코엑스몰 고메스트리트', short: '코엑스 고메스트리트', area: '삼성', cat: 'food', meal: true, indoor: true, lat: 37.5115, lon: 127.0595,
+  { id: 'coex_gourmet', picks: [{n: '파파밸리 피자', d: '1인용 피자가 있어요', q: '파파밸리 피자 코엑스몰'}], name: '코엑스몰 고메스트리트', short: '코엑스 고메스트리트', area: '삼성', cat: 'food', meal: true, indoor: true, lat: 37.5115, lon: 127.0595,
     stay: 45, min: 25, cost: 12000, lv: 1, moods: ['taste', 'fun'],
     hours: { s: [630, 1320] },
     info: '가게마다 다름 · 한 끼 약 1.2만원 · 보통 10:30–22시',
@@ -1778,7 +1809,7 @@ const PLACES = [
     info: '무료 · 캠퍼스 안이라 행사나 시험 기간엔 조용히 · 건대입구역에서 걸어서 5분',
     tip: '캠퍼스 한가운데 큰 호수를 한 바퀴 도는 산책길이에요. 벤치에 앉아 오리 구경하기 좋아요.', q: '건국대 일감호' },
   /* ---- 2026-12 동네 채우기 2차: 노원·마곡·천호 ---- */
-  { id: 'nowon_street', name: '노원 문화의거리 혼밥', short: '노원 문화의거리', area: '노원', cat: 'food', meal: true, indoor: true, lat: 37.6548, lon: 127.0600,
+  { id: 'nowon_street', solo: ['meal'], picks: [{n: '엠브로돈까스', d: '경양식 돈까스 · 혼자 가도 편한 분위기', q: '엠브로돈까스 노원점'}], name: '노원 문화의거리 혼밥', short: '노원 문화의거리', area: '노원', cat: 'food', meal: true, indoor: true, lat: 37.6548, lon: 127.0600,
     stay: 40, min: 25, cost: 10000, lv: 1, moods: ['taste', 'fun'], tags: ['night'],
     hours: { s: [660, 1320] },
     info: '여러 곳 · 한 끼 약 1만원 · 가게마다 다름 · 노원역 1·2번 출구 앞',
@@ -1799,7 +1830,7 @@ const PLACES = [
     info: '무료 · 3~11월만 운영(겨울 휴관) · 화–일 12–20시(3·11월은 일찍 닫을 수 있어요) · 월요일 휴관 · 천호역·광나루역에서 걸어서 15분',
     tip: '광진교 아래 교각에 붙은 유리 라운지예요. 발밑 강화유리로 한강을 내려다보며 ‘물멍’하기 좋아요.', q: '광진교 8번가' },
   /* ---- 2026-12 동네 채우기 3차: 연신내·구로디지털단지·마곡 ---- */
-  { id: 'yeonsinnae_rodeo', name: '연신내 로데오거리 혼밥', short: '연신내 로데오', area: '연신내', cat: 'food', meal: true, indoor: true, lat: 37.6181, lon: 126.9190,
+  { id: 'yeonsinnae_rodeo', solo: ['seat'], picks: [{n: '유라쿠', d: '초밥 · 혼자 앉는 바 자리', q: '유라쿠 연신내'}], name: '연신내 로데오거리 혼밥', short: '연신내 로데오', area: '연신내', cat: 'food', meal: true, indoor: true, lat: 37.6181, lon: 126.9190,
     stay: 40, min: 25, cost: 10000, lv: 1, moods: ['taste', 'fun'], tags: ['night'],
     hours: { s: [660, 1320] },
     info: '여러 곳 · 한 끼 약 1만원 · 가게마다 시간이 달라요 · 연신내역 바로 옆',
@@ -1820,7 +1851,7 @@ const PLACES = [
     info: '여러 곳 · 한 끼 약 1~1.5만원 · 가게마다 시간이 달라요 · 발산역 바로 앞',
     tip: '순두부, 김치찌개처럼 혼자 먹기 편한 한식집이 많아요. 늦게까지 여는 집도 있어요.', q: '발산역 맛집' },
   /* ---- 2026-12 4차: 도전 레벨·'맛있게' 채우기 ---- */
-  { id: 'cheongjinok', name: '청진옥 해장국', short: '청진옥', area: '종로', cat: 'food', meal: true, indoor: true, lat: 37.5709, lon: 126.9793,
+  { id: 'cheongjinok', solo: ['seat', 'many', 'single'], name: '청진옥 해장국', short: '청진옥', area: '종로', cat: 'food', meal: true, indoor: true, lat: 37.5709, lon: 126.9793,
     stay: 40, min: 25, cost: 12000, lv: 2, moods: ['taste'],
     hours: { s: [360, 1290] },
     info: '해장국 보통 12,000원 · 매일 6–22시(마지막 주문 21:30) · 광화문역에서 걸어서 2분',
@@ -1851,7 +1882,7 @@ const PLACES = [
     hours: { s: [630, 1200] },
     info: '입장 무료 · 디저트 하나 약 5천~1만원 · 백화점 시간(대략 10:30–20시) · 한 달에 한 번 쉬는 날이 있어요 · 고속터미널역과 이어져 있어요',
     tip: '백화점 지하에 디저트 가게 40곳 넘게 모여 있어요. 바로 옆 델리 코너에서 한 끼 먹고 디저트로 마무리하기 좋아요. 인기 가게는 오후에 품절될 수 있어요.', q: '신세계백화점 강남점 스위트파크' },
-  { id: 'yangkkochi', name: '건대 양꼬치거리', short: '양꼬치거리', area: '건대', cat: 'food', meal: true, indoor: true, lat: 37.5385, lon: 127.0680,
+  { id: 'yangkkochi', solo: ['kiosk'], picks: [{n: '원보양꼬치', d: '테이블마다 키오스크 · 저절로 도는 화로', q: '원보양꼬치 건대'}], name: '건대 양꼬치거리', short: '양꼬치거리', area: '건대', cat: 'food', meal: true, indoor: true, lat: 37.5385, lon: 127.0680,
     stay: 50, min: 30, cost: 18000, lv: 3, moods: ['taste', 'fun'], tags: ['night'],
     hours: { s: [690, 1380] },
     info: '가게마다 시간이 달라요(대략 11:30부터) · 양꼬치 1인분 + 볶음밥이면 혼자 충분해요 · 건대입구역에서 걸어서 5분',
@@ -1872,7 +1903,7 @@ const PLACES = [
     info: '종일권 어른 52,000원 · 할인 많아요(통신사·온라인) · 운영시간은 날짜마다 달라요 · 4호선 대공원역',
     tip: '롯데월드보다 덜 붐벼서 혼자 줄 서기 편해요. 겨울엔 눈썰매장도 열어요(입장권 있으면 같이 이용).', q: '서울랜드' },
   /* ---- 2026-12 6차: '맛있게' 1곳뿐인 동네 ---- */
-  { id: 'changdong_market', name: '창동 골목시장 (할머니 토스트)', short: '창동 골목시장', area: '창동', cat: 'food', meal: true, covered: true, lat: 37.6515, lon: 127.0455,
+  { id: 'changdong_market', solo: ['single'], picks: [{n: '창동할머니토스트', d: '줄 서서 먹는 대왕 토스트', q: '창동할머니토스트'}, {n: '민주네곱창', d: '곱창볶음 1인분이 푸짐해요', q: '민주네곱창 창동'}], name: '창동 골목시장 (할머니 토스트)', short: '창동 골목시장', area: '창동', cat: 'food', meal: true, covered: true, lat: 37.6515, lon: 127.0455,
     stay: 40, min: 25, cost: 8000, lv: 2, moods: ['taste', 'fun'],
     hours: { s: [600, 1260] },
     info: '한 끼 1만원 이하 · 가게마다 시간이 달라요 · 창동역에서 걸어서 5분',
@@ -1882,12 +1913,12 @@ const PLACES = [
     hours: { s: [630, 1320] },
     info: '입장 무료 · 대략 10:30–22시(가게마다 달라요) · 마곡역에서 걸어서 5분',
     tip: '식당, 브런치 카페, 작은 미술관까지 한 건물에 있는 쇼핑몰이에요. 서울식물원이랑 묶어서 가기 좋아요.', q: '마곡 원그로브' },
-  { id: 'hyundai_coex', name: '현대백화점 무역센터점 식당가', short: '무역센터 식당가', area: '삼성', cat: 'food', meal: true, indoor: true, lat: 37.5085, lon: 127.0600,
+  { id: 'hyundai_coex', solo: ['seat', 'many'], picks: [{n: '호미호식', d: '덮밥·카레 · 바 형식 혼밥석 (지하 1층)', q: '호미호식 현대백화점 무역센터점'}], name: '현대백화점 무역센터점 식당가', short: '무역센터 식당가', area: '삼성', cat: 'food', meal: true, indoor: true, lat: 37.5085, lon: 127.0600,
     stay: 50, min: 30, cost: 15000, lv: 1, moods: ['taste', 'vibe'],
     hours: { s: [630, 1230] },
     info: '백화점 시간 10:30–20:30 · 지하 1층 푸드홀, 10층 식당가 · 삼성역과 이어져 있어요',
     tip: '지하 푸드홀은 혼자 쟁반 들고 먹기 편하고, 10층은 2026년에 새로 꾸민 식당·카페 층이에요. 코엑스랑 바로 붙어 있어요.', q: '현대백화점 무역센터점' },
-  { id: 'cheonho_rodeo', name: '천호 로데오거리 혼밥', short: '천호 로데오', area: '천호', cat: 'food', meal: true, indoor: true, lat: 37.5402, lon: 127.1240,
+  { id: 'cheonho_rodeo', picks: [{n: '속초오징어어시장 천호점', d: '1인용 회가 있어요', q: '속초오징어어시장 천호점'}], name: '천호 로데오거리 혼밥', short: '천호 로데오', area: '천호', cat: 'food', meal: true, indoor: true, lat: 37.5402, lon: 127.1240,
     stay: 40, min: 25, cost: 12000, lv: 2, moods: ['taste'], tags: ['night'],
     hours: { s: [660, 1320] },
     info: '여러 곳 · 가게마다 시간이 달라요 · 천호역 바로 앞',
@@ -2543,8 +2574,25 @@ function courseNotes(c) {
   return n;
 }
 
+/* solo info: what someone going alone wants to know before walking in.
+   Filled from reviews (checked by hand) and from visitor reports. */
+const SOLO_TAGS = [
+  { id: 'seat', label: '1인석·바 좌석 있어요', short: '1인석 있음', good: true },
+  { id: 'single', label: '1인분도 주문돼요', short: '1인분 OK', good: true, food: true },
+  { id: 'kiosk', label: '키오스크·태블릿으로 주문해요', short: '키오스크 주문', good: true },
+  { id: 'many', label: '혼자 온 사람이 많아요', short: '혼자 온 사람 많음', good: true },
+  { id: 'meal', label: '혼밥하기 편해요', short: '혼밥 편함', good: true, food: true },
+  { id: 'quiet', label: '조용해요', short: '조용함', good: true },
+  { id: 'stay', label: '오래 있어도 눈치 안 보여요', short: '오래 있어도 OK', good: true },
+  { id: 'two', label: '2인분부터 주문돼요', short: '2인분부터', good: false, food: true },
+  { id: 'awk', label: '혼자 가기 좀 어색해요', short: '혼자는 좀 어색', good: false },
+  { id: 'wait', label: '줄이 길어요', short: '대기 김', good: false },
+  { id: 'wrong', label: '운영시간·요금이 달라요', short: '정보 확인 필요', good: false },
+];
+const SOLO_BY_ID = Object.fromEntries(SOLO_TAGS.map(t => [t.id, t]));
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { PLACES, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn, travel, tripOf, courseNotes, fmtTime, METRO, sunsetOn, josa };
+  module.exports = { PLACES, SOLO_TAGS, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn, travel, tripOf, courseNotes, fmtTime, METRO, sunsetOn, josa };
 }
 if (!HAS_DOM) return;
 
@@ -2890,7 +2938,7 @@ function renderCourse() {
     const q = searchQuery(p, s.at);
     rows += '<li class="stop"><div class="time">' + fmtTime(s.begin) + '</div><div class="rail"><span class="dotn" style="--c:' + cat.c + '">' + (i + 1) + '</span></div><div class="body">' +
       '<button type="button" class="stop-name" data-open="' + p.id + '" data-at="' + i + '">' + esc(p.name) + '</button>' +
-      '<div class="stop-meta">' + esc(cat.label) + ' · ' + fmtDur(s.stay) + ' · ' + fmtWon(p.cost) + ' · Lv.' + p.lv + (p.generic ? ' · ' + esc((s.at.near && s.at.near.name) || '') + ' 근처' : '') + '</div>' +
+      '<div class="stop-meta">' + esc(cat.label) + ' · ' + fmtDur(s.stay) + ' · ' + fmtWon(p.cost) + ' · Lv.' + p.lv + (p.generic ? ' · ' + esc((s.at.near && s.at.near.name) || '') + ' 근처' : '') + '</div>' + stopSoloHTML(p) +
       '<p class="stop-tip">' + esc(p.tip) + '</p>' +
       '<div class="stop-links">' +
         '<button type="button" class="mini" data-swap="' + i + '" aria-label="' + esc(p.short) + ' 대신 다른 곳으로 바꾸기">' + SWAP + '바꾸기</button>' +
@@ -3231,7 +3279,7 @@ function hayOf(p) {
     HAY = {};
     for (const q of PLACES) HAY[q.id] = {
       name: normQ(q.name + ' ' + q.short),
-      rest: normQ([q.area, CATS[q.cat].label, q.q, (q.moods || []).map(m => pick('mood', m).label).join(' '), q.tip, q.info].join(' ')),
+      rest: normQ([q.area, CATS[q.cat].label, q.q, (q.moods || []).map(m => pick('mood', m).label).join(' '), q.tip, q.info, (q.solo || []).map(id => SOLO_BY_ID[id] ? SOLO_BY_ID[id].short : '').join(' '), (q.picks || []).map(k => k.n + ' ' + k.d).join(' ')].join(' ')),
     };
   }
   return HAY[p.id];
@@ -3288,17 +3336,6 @@ function openSearch() {
 }
 /* ================= 혼놀 정보 제보 ================= */
 /* reports go to the operator's Google Form; confirmed notes are copied by hand into a place's `solo` list */
-const SOLO_TAGS = [
-  { id: 'seat', label: '1인석·바 좌석 있어요', short: '1인석 있음', good: true },
-  { id: 'many', label: '혼자 온 사람이 많아요', short: '혼자 온 사람 많음', good: true },
-  { id: 'meal', label: '혼밥하기 편해요', short: '혼밥 편함', good: true, food: true },
-  { id: 'quiet', label: '조용해요', short: '조용함', good: true },
-  { id: 'stay', label: '오래 있어도 눈치 안 보여요', short: '오래 있어도 OK', good: true },
-  { id: 'awk', label: '혼자 가기 좀 어색해요', short: '혼자는 좀 어색', good: false },
-  { id: 'wait', label: '줄이 길어요', short: '대기 김', good: false },
-  { id: 'wrong', label: '운영시간·요금이 달라요', short: '정보 확인 필요', good: false },
-];
-const SOLO_BY_ID = Object.fromEntries(SOLO_TAGS.map(t => [t.id, t]));
 const WHEN_LABELS = ['평일 낮', '평일 저녁', '주말 낮', '주말 저녁'];
 const KEY_REPORTS = 'honjanolja.reports.v1';
 /* the pre-filled link carries PLACE / TAGS / LEVEL / WHEN / TIP as dummy answers; map them to the form's entry ids */
@@ -3314,16 +3351,30 @@ const REPORT = (() => {
 })();
 /* preview = inside a preview frame or a local file: the form shows but nothing is sent */
 function reportMode() { if (!appUrl()) return 'preview'; return REPORT ? 'live' : 'off'; }
+function picksHTML(p) {
+  if (!p.picks || !p.picks.length) return '';
+  return '<div class="solo-picks"><p class="solo-sub">혼자 가기 좋은 집</p><ul>' + p.picks.map(k =>
+    '<li><a href="' + naverUrl(k.q || k.n) + '" target="_blank" rel="noopener">' + esc(k.n) + '</a><span>' + esc(k.d) + '</span></li>').join('') + '</ul></div>';
+}
+/* a few chips on the course card so the answer to "can I go alone?" is visible without opening the place */
+function stopSoloHTML(p) {
+  if (p.generic) return '';
+  const tags = (p.solo || []).map(id => SOLO_BY_ID[id]).filter(Boolean);
+  const warn = tags.filter(t => !t.good), good = tags.filter(t => t.good);
+  const shown = warn.concat(good).slice(0, 3).map(t => '<span' + (t.good ? '' : ' class="bad"') + '>' + esc(t.short) + '</span>');
+  if (p.picks && p.picks.length) shown.push('<span class="pick">혼밥 추천 ' + p.picks.length + '곳</span>');
+  return shown.length ? '<div class="stop-solo">' + shown.join('') + '</div>' : '';
+}
 function soloHTML(p) {
   if (p.generic) return '';
   const tags = (p.solo || []).map(id => SOLO_BY_ID[id]).filter(Boolean);
   const mode = reportMode();
   /* nothing confirmed and no way to report: say nothing rather than show an empty box on every place */
-  if (!tags.length && mode === 'off') return '';
+  if (!tags.length && !(p.picks && p.picks.length) && mode === 'off') return '';
   const btn = mode === 'off' ? '' : '<button type="button" id="s-report">제보하기</button>';
   const body = tags.length
-    ? '<div class="solo-tags">' + tags.map(t => '<span class="solo-tag' + (t.good ? '' : ' bad') + '">' + esc(t.short) + '</span>').join('') + '</div><p class="solo-src">다녀온 사람들의 제보로 확인한 정보예요.</p>'
-    : '<p class="solo-empty">' + (mode === 'off' ? '아직 확인된 혼놀 정보가 없어요.' : '다녀왔다면 1인석이나 분위기를 알려 주세요. 다음에 혼자 갈 사람한테 큰 도움이 돼요.') + '</p>';
+    ? '<div class="solo-tags">' + tags.map(t => '<span class="solo-tag' + (t.good ? '' : ' bad') + '">' + esc(t.short) + '</span>').join('') + '</div>' + picksHTML(p) + '<p class="solo-src">후기와 제보로 확인한 정보예요. 가게 사정에 따라 바뀔 수 있어요.</p>'
+    : picksHTML(p) + '<p class="solo-empty">' + (mode === 'off' ? '아직 확인된 혼놀 정보가 없어요.' : '다녀왔다면 1인석이나 분위기를 알려 주세요. 다음에 혼자 갈 사람한테 큰 도움이 돼요.') + '</p>';
   return '<div class="solo"><p class="solo-h"><span>혼놀 정보</span>' + btn + '</p>' + body + '</div>';
 }
 function openReport(id) {
@@ -4025,6 +4076,49 @@ $('.tabbar').addEventListener('keydown', e => {
   switchTab(order[i]); $('#tb-' + order[i]).focus();
 });
 
+/* ================= this week's pop-ups and exhibitions (events.json, refreshed weekly) ================= */
+const NEWS_AREAS = ['성수', '홍대', '더현대', '한남'];
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function md(s) { const [, m, d] = s.split('-'); return +m + '.' + +d; }
+function newsItems(data, now) {
+  const today = ymd(now), soon = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+  return ((data && data.items) || []).filter(it => it && it.name && it.end >= today && it.start <= soon && NEWS_AREAS.includes(it.area))
+    .sort((a, b) => (a.start > today) - (b.start > today) || (a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
+}
+let newsData = null, newsArea = '전체';
+function renderNews(data) {
+  newsData = data;
+  const now = new Date(), today = ymd(now), all = newsItems(data, now);
+  const box = $('#news');
+  if (!all.length) { box.hidden = true; return; }
+  const areas = NEWS_AREAS.filter(a => all.some(it => it.area === a));
+  if (newsArea !== '전체' && !areas.includes(newsArea)) newsArea = '전체';
+  $('#news-tabs').innerHTML = ['전체'].concat(areas).map(a => '<button type="button" class="chip-btn" data-news-area="' + esc(a) + '" aria-pressed="' + (a === newsArea) + '">' + esc(a) + '</button>').join('');
+  const items = all.filter(it => newsArea === '전체' || it.area === newsArea).slice(0, 12);
+  $('#news-list').innerHTML = items.map(it => {
+    const upcoming = it.start > today;
+    const when = upcoming ? md(it.start) + ' 시작' : (it.end === today ? '오늘 끝나요' : '~' + md(it.end));
+    const meta = [it.place, it.hours, it.price].filter(Boolean).map(esc).join(' · ');
+    return '<li class="news-item"><div class="news-top"><span>' + esc(it.area) + '</span><span>' + esc(it.kind || '팝업') + '</span>' +
+      (upcoming ? '<span class="news-soon">곧 시작</span>' : '') + '<span class="news-when">' + esc(when) + '</span></div>' +
+      '<a class="news-name" href="' + naverUrl(it.q || it.name) + '" target="_blank" rel="noopener">' + esc(it.name) + '</a>' +
+      (meta ? '<p class="news-meta">' + meta + '</p>' : '') +
+      (it.solo ? '<p class="news-solo">' + esc(it.solo) + '</p>' : '') +
+      '<div class="news-links"><a class="mini" href="' + naverUrl(it.q || it.name) + '" target="_blank" rel="noopener">네이버 지도</a>' +
+      (it.url && /^https:\/\//.test(it.url) ? '<a class="mini" href="' + esc(it.url) + '" target="_blank" rel="noopener">공식 안내</a>' : '') + '</div></li>';
+  }).join('');
+  $('#news-fine').textContent = (data.updated ? md(data.updated) + ' 기준으로 모았어요. ' : '') + '예약·운영시간이 바뀔 수 있으니 가기 전에 공식 안내를 확인해 주세요.';
+  box.hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-news-area]');
+  if (b && newsData) { newsArea = b.dataset.newsArea; renderNews(newsData); }
+});
+function loadNews() {
+  if (location.protocol === 'file:') return;
+  fetch('events.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) renderNews(d); }).catch(() => {});
+}
+
 /* ================= wiring ================= */
 $('#opts').addEventListener('change', e => {
   const t = e.target;
@@ -4073,6 +4167,7 @@ renderSaved();
 renderStamped();
 if (returning) $('#app').classList.add('returning');
 if (!openShared()) regenerate(false);
+loadNews();
 const startTab = (location.hash || '').replace('#', '');
 if (startTab === 'map' || startTab === 'saved') switchTab(startTab);
 })();
