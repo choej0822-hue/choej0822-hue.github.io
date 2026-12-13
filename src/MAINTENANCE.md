@@ -51,5 +51,5 @@
 - 사용자는 구글 설문지로 **혼놀 정보 제보**를 받아. 사용자가 제보 표를 붙여 넣으면 쓸 만한 것만 골라서 반영해.
   - 반영하는 곳: 장소의 `solo` 꼬리표, `tip`
   - 꼬리표 종류: `SOLO_TAGS`
-- 사이트 주소는 지금 https://choej0822-hue.github.io/ 야. 나중에 honjanolja.com으로 바뀔 수 있어.
-  - 주소가 바뀌면 `src/build_index.py`의 og 주소도 같이 바꿔야 해.
+- 사이트 주소는 https://honjanolja.com/ 야. Cloudflare Workers가 main 브랜치를 자동으로 배포해(push하면 1~2분 뒤 반영). 예전 주소 choej0822-hue.github.io와 www.honjanolja.com은 honjanolja.com으로 넘어가게 돼 있어.
+  - 주소가 또 바뀌면 `src/build_index.py`의 `SITE`랑 `privacy.html`의 넘김 주소를 같이 바꿔야 해.

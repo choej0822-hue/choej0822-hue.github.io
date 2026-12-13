@@ -9,6 +9,7 @@ import os, re, sys
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join('src', 'honnolgak.html')
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'index.html'
 GH_ID = 'choej0822-hue'
+SITE = 'honjanolja.com'   # main address (Cloudflare); the GitHub Pages copy redirects here
 
 html = open(SRC, encoding='utf-8').read()
 style = re.search(r'<style>\n(.*?)</style>', html, re.S).group(1)
@@ -32,6 +33,7 @@ head = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{TITLE}</title>
+<script>(function(){{var h=location.hostname;if(h==='{GH_ID}.github.io'||h==='www.{SITE}'){{location.replace('https://{SITE}'+location.pathname+location.search+location.hash)}}}})()</script>
 <meta name="description" content="{DESC}">
 <meta name="theme-color" content="#EBF0F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1520" media="(prefers-color-scheme: dark)">
@@ -47,8 +49,9 @@ head = f'''<!doctype html>
 <meta property="og:site_name" content="혼자놀자">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{DESC}">
-<meta property="og:url" content="https://{GH_ID}.github.io/">
-<meta property="og:image" content="https://{GH_ID}.github.io/og.png">
+<meta property="og:url" content="https://{SITE}/">
+<link rel="canonical" href="https://{SITE}/">
+<meta property="og:image" content="https://{SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/display.woff" as="font" type="font/woff" crossorigin>
 <script>try{{var t=localStorage.getItem('honjanolja.theme.v1');if(t==='light'||t==='dark'||t==='black')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
