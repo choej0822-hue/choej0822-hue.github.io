@@ -33,7 +33,7 @@ head = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{TITLE}</title>
-<script>(function(){{var h=location.hostname;if(h==='{GH_ID}.github.io'||h==='www.{SITE}'){{location.replace('https://{SITE}'+location.pathname+location.search+location.hash)}}}})()</script>
+<script>(function(){{var h=location.hostname;if(h==='{GH_ID}.github.io'||h==='www.{SITE}'||/\\.workers\\.dev$/.test(h)){{location.replace('https://{SITE}'+location.pathname+location.search+location.hash)}}}})()</script>
 <meta name="description" content="{DESC}">
 <meta name="theme-color" content="#EBF0F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1520" media="(prefers-color-scheme: dark)">
