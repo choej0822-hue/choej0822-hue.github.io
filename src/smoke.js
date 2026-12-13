@@ -36,6 +36,12 @@ for (const p of PLACES) {
   if (p.closed) for (const c of p.closed) if (!(c.d >= 0 && c.d <= 6) || (c.n && !c.n.every(x => x >= 1 && x <= 5))) bad.push(p.id + ' closed');
   for (let d = 0; d < 7; d++) { const h = hoursOn(p, new Date(2026, 11, 6 + d)); if (h && !isRange(h)) bad.push(p.id + ' hoursOn day ' + d); }
 }
+/* neighborhood picks on '동네 어디서나' places */
+for (const p of PLACES) if (p.nearPicks) {
+  if (!p.generic) bad.push(p.id + ' nearPicks on a fixed place');
+  for (const [k, list] of Object.entries(p.nearPicks))
+    if (!Array.isArray(list) || !list.length || list.some(x => !x || typeof x.n !== 'string' || typeof x.d !== 'string')) bad.push(p.id + ' nearPicks ' + k);
+}
 /* this week's pop-ups (events.json at the site root) */
 const evPath = path.join(__dirname, '..', 'events.json');
 if (fs.existsSync(evPath)) {
