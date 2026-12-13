@@ -1,0 +1,11 @@
+{
+  // 혼자놀자 on Cloudflare Workers. The site files are served as static assets;
+  // worker.js only answers /weather.json (anything without a matching file).
+  "name": "choej0822-hue-github-io",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}

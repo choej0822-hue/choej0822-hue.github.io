@@ -52,4 +52,5 @@
   - 반영하는 곳: 장소의 `solo` 꼬리표, `tip`
   - 꼬리표 종류: `SOLO_TAGS`
 - 사이트 주소는 https://honjanolja.com/ 야. Cloudflare Workers가 main 브랜치를 자동으로 배포해(push하면 1~2분 뒤 반영). 예전 주소 choej0822-hue.github.io와 www.honjanolja.com은 honjanolja.com으로 넘어가게 돼 있어.
+- 배포 설정은 `wrangler.jsonc`, 서버 코드는 `worker.js`야. worker.js는 `/weather.json`(서울 날씨, MET Norway 예보)만 만들고 나머지는 파일을 그대로 보여 줘. 장소 점검 때는 이 두 파일과 `.assetsignore`를 건드리지 마.
   - 주소가 또 바뀌면 `src/build_index.py`의 `SITE`랑 `privacy.html`의 넘김 주소를 같이 바꿔야 해.

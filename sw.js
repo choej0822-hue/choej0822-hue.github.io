@@ -1,6 +1,6 @@
 /* 혼자놀자 service worker: works offline after the first visit.
    Bump CACHE when you change files so phones pick up the new version. */
-const CACHE = 'honjanolja-v17';
+const CACHE = 'honjanolja-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './fonts/display.woff',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'];
 
@@ -27,8 +27,8 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
-  /* this week's pop-ups change weekly: always ask the network, use the saved copy only offline */
-  if (url.pathname.endsWith('/events.json')) {
+  /* this week's pop-ups and the weather change often: always ask the network, use the saved copy only offline */
+  if (url.pathname.endsWith('/events.json') || url.pathname.endsWith('/weather.json')) {
     event.respondWith(fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;

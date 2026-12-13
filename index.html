@@ -398,6 +398,14 @@ a{color:inherit}
 .chev{width:8px;height:8px;border-right:2px solid var(--ink-3);border-top:2px solid var(--ink-3);transform:rotate(45deg);margin-right:4px}
 .cond{display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 9px 9px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
 .cond-sum{flex:1;min-width:0;margin:0;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink-2)}
+.wx{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px 9px 12px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.wx.wet{background:var(--sea-soft, var(--surface-2));border-color:transparent}
+.wx-ic{flex:none;width:22px;height:22px;color:var(--sea)}
+.wx-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wx-txt{flex:1;min-width:0;margin:0}
+.wx-txt b{color:var(--ink);font-weight:700}
+.wx-txt small{display:block;font-size:11px;color:var(--ink-3);margin-top:1px}
+.wx button{flex:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--font-body);border-radius:999px;padding:6px 11px;cursor:pointer}
 .cond-btn{flex:none;appearance:none;border:1px solid var(--sea);background:var(--surface);color:var(--sea);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
 .cond-btn[aria-expanded="true"]{background:var(--sea);color:var(--sea-ink)}
 #opts{margin-top:16px}
@@ -511,6 +519,7 @@ a{color:inherit}
           <p class="cond-sum" id="cond-sum"></p>
           <button type="button" class="cond-btn" id="cond-btn" aria-expanded="false" aria-controls="opts">조건 바꾸기</button>
         </div>
+        <div class="wx" id="wx" hidden></div>
         <form class="opts" id="opts" novalidate hidden>
           <fieldset class="q"><legend>얼마나</legend><div class="chips" data-group="dur"></div></fieldset>
           <fieldset class="q"><legend>장소마다 노는 시간</legend><div class="chips" data-group="pace"></div></fieldset>
@@ -716,7 +725,7 @@ const PLACES = [
     hours: { s: [660, 1260] },
     info: '구경은 무료 · 가게마다 다름',
     tip: '팝업스토어와 편집숍이 모여 있어서 혼자 내 취향대로 골라 들어가기 좋아요.', q: '성수 연무장길' },
-  { id: 'seongsu_cafe', name: '성수 카페 골목', short: '성수 카페', area: '성수', cat: 'food', cafe: true, lat: 37.5466, lon: 127.0418,
+  { id: 'seongsu_cafe', picks: [{n: '비아트 성수', d: '조용한 2층이라 북적이지 않아요', q: '비아트 성수'}], name: '성수 카페 골목', short: '성수 카페', area: '성수', cat: 'food', cafe: true, lat: 37.5466, lon: 127.0418,
     stay: 60, min: 30, cost: 7000, lv: 1, indoor: true, moods: ['heal', 'vibe', 'think', 'taste'],
     hours: { s: [600, 1320] },
     info: '여러 곳 · 가게마다 다름 · 음료 약 7천원',
@@ -735,7 +744,7 @@ const PLACES = [
     stay: 40, min: 20, cost: 0, lv: 1, moods: ['heal', 'vibe'], tags: ['night'],
     info: '상시 개방 · 무료',
     tip: '옛 기찻길을 공원으로 바꾼 산책로예요. ‘연트럴파크’라고 불리는 연남동 구간이 제일 활기차요.', q: '경의선숲길 연남동' },
-  { id: 'yeonnam_cafe', name: '연남동 카페 골목', short: '연남 카페', area: '연남', cat: 'food', cafe: true, lat: 37.5633, lon: 126.9212,
+  { id: 'yeonnam_cafe', picks: [{n: '모닝캄커피랩 연남', d: '조용한 지하층 · 혼자 커피 마시기 좋아요', q: '모닝캄커피랩 연남'}, {n: '녹녹', d: '넓고 콘센트가 많아 오래 있기 좋아요', q: '녹녹 카페 연남'}], name: '연남동 카페 골목', short: '연남 카페', area: '연남', cat: 'food', cafe: true, lat: 37.5633, lon: 126.9212,
     stay: 60, min: 30, cost: 7000, lv: 1, indoor: true, moods: ['heal', 'vibe', 'taste', 'think'],
     hours: { s: [600, 1320] },
     info: '여러 곳 · 음료 약 7천원',
@@ -1083,7 +1092,7 @@ const PLACES = [
     info: '책 구경 무료 · 음료 약 8천원 · 운영시간은 가게 사정에 따라 달라요',
     tip: '옛 경찰 초소를 고친 책방 겸 카페예요. 큰 창으로 서울 시내가 내려다보여서 노을 무렵이 특히 좋아요.', q: '더숲 초소책방' },
   /* 홍대·신촌·마포 */
-  { id: 'sangsu_cafe', name: '상수동 카페 골목', short: '상수 카페', area: '상수', cat: 'food', cafe: true, lat: 37.5478, lon: 126.9227,
+  { id: 'sangsu_cafe', picks: [{n: '프로토콜 상수', d: '혼자 책 읽거나 노트북 하기 좋은 곳', q: '프로토콜 상수'}, {n: '인솔커피 상수점', d: '넓고 테이블 간격이 여유로워요', q: '인솔커피 상수점'}], name: '상수동 카페 골목', short: '상수 카페', area: '상수', cat: 'food', cafe: true, lat: 37.5478, lon: 126.9227,
     stay: 60, min: 30, cost: 7000, lv: 1, indoor: true, moods: ['heal', 'vibe', 'think'],
     hours: { s: [600, 1320] },
     info: '여러 곳 · 음료 약 7천원',
@@ -2625,7 +2634,7 @@ for (const k of Object.keys(OPT)) if (!OPT[k].some(x => x.id === state[k])) stat
 delete state.here;
 if (state.must && !BY_ID[state.must]) state.must = null;
 /* weather, day, time, curfew and the must-visit are for one outing: a new day starts from the defaults */
-if (!saved || saved.savedOn !== todayKey()) for (const k of ['day', 'when', 'until', 'rain', 'must']) state[k] = DEFAULTS[k];
+if (!saved || saved.savedOn !== todayKey()) { for (const k of ['day', 'when', 'until', 'rain', 'must']) state[k] = DEFAULTS[k]; delete state.rainBy; }
 let favs = readStore(KEY_FAVS, null);
 if (favs === null) favs = readStore('honnolgak.seoul.favs.v1', []); /* carry over picks from the beta name */
 if (!Array.isArray(favs)) favs = [];
@@ -2920,6 +2929,7 @@ function emptyText(o) {
   return '<b>이 조건으론 갈 만한 곳이 없어요</b>출발 시간을 바꾸거나 예산·레벨을 넓혀 보세요.';
 }
 function renderCourse() {
+  renderWx();
   const box = $('#result');
   const c = course, o = c.o;
   const dur = pick('dur', state.dur), mood = pick('mood', state.mood);
@@ -3359,7 +3369,7 @@ const REPORT = (() => {
 function reportMode() { if (!appUrl()) return 'preview'; return REPORT ? 'live' : 'off'; }
 function picksHTML(p) {
   if (!p.picks || !p.picks.length) return '';
-  return '<div class="solo-picks"><p class="solo-sub">혼자 가기 좋은 집</p><ul>' + p.picks.map(k =>
+  return '<div class="solo-picks"><p class="solo-sub">' + (p.cafe && !p.meal ? '혼자 앉기 좋은 카페' : '혼자 가기 좋은 집') + '</p><ul>' + p.picks.map(k =>
     '<li><a href="' + naverUrl(k.q || k.n) + '" target="_blank" rel="noopener">' + esc(k.n) + '</a><span>' + esc(k.d) + '</span></li>').join('') + '</ul></div>';
 }
 /* a few chips on the course card so the answer to "can I go alone?" is visible without opening the place */
@@ -3368,7 +3378,7 @@ function stopSoloHTML(p) {
   const tags = (p.solo || []).map(id => SOLO_BY_ID[id]).filter(Boolean);
   const warn = tags.filter(t => !t.good), good = tags.filter(t => t.good);
   const shown = warn.concat(good).slice(0, 3).map(t => '<span' + (t.good ? '' : ' class="bad"') + '>' + esc(t.short) + '</span>');
-  if (p.picks && p.picks.length) shown.push('<span class="pick">혼밥 추천 ' + p.picks.length + '곳</span>');
+  if (p.picks && p.picks.length) shown.push('<span class="pick">' + (p.cafe && !p.meal ? '혼카페 추천 ' : '혼밥 추천 ') + p.picks.length + '곳</span>');
   return shown.length ? '<div class="stop-solo">' + shown.join('') + '</div>' : '';
 }
 function soloHTML(p) {
@@ -4082,6 +4092,83 @@ $('.tabbar').addEventListener('keydown', e => {
   switchTab(order[i]); $('#tb-' + order[i]).focus();
 });
 
+/* ================= weather: Seoul forecast from /weather.json (MET Norway, fetched by our server) =================
+   If rain or snow is due while the course runs, the course switches to indoor places on its own,
+   unless the person picked the weather themselves. The line under the summary says what happened. */
+var wxData = null; /* var, not let: renderCourse may run before this line */
+var WX_ICONS = {
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7Z"/></svg>',
+  rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7Z"/><path d="M8 18.5l-1 2M12 18.5l-1 2M16 18.5l-1 2"/></svg>',
+  snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7Z"/><path d="M8 19h.01M12 20h.01M16 19h.01"/></svg>',
+};
+var isWet = h => /rain|sleet|snow/.test(h.sym) || h.mm / (h.span || 1) >= 0.2;
+function wxVerdict(c) {
+  if (!wxData || !c || !c.stops || !c.stops.length) return null;
+  const base = new Date(c.o.date).getTime();
+  const a = base + c.stops[0].arrive * 6e4 - 30 * 6e4, b = base + c.stops[c.stops.length - 1].end * 6e4;
+  const hs = wxData.hours.filter(h => { const t = Date.parse(h.t); return t + (h.span || 1) * 36e5 > a && t < b; });
+  if (!hs.length) return null;
+  const wet = hs.filter(isWet), temps = hs.map(h => h.temp).filter(x => typeof x === 'number');
+  const snowy = wet.some(h => /snow|sleet/.test(h.sym));
+  const cloudy = !wet.length && hs.some(h => /cloud|fog/.test(h.sym));
+  return { wet: wet.length > 0, snowy, cloudy, from: wet.length ? Math.max(Date.parse(wet[0].t), a + 30 * 6e4) : 0,
+    lo: temps.length ? Math.round(Math.min(...temps)) : null, hi: temps.length ? Math.round(Math.max(...temps)) : null };
+}
+function wxTime(ms) {
+  const d = new Date(ms), h = d.getHours();
+  return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + '시';
+}
+/* switch rain on or off from the forecast; only when the person has not chosen it and the course is their own */
+function wxApply() {
+  if (!wxData || shared || !course || state.rainBy === 'me') { renderWx(); return; }
+  const v = wxVerdict(course);
+  if (!v) { renderWx(); return; }
+  const want = v.wet ? 'rain' : 'sun';
+  if (want === state.rain) { renderWx(); return; }
+  if (want === 'sun' && state.rainBy !== 'wx') { renderWx(); return; }
+  state.rain = want; state.rainBy = want === 'rain' ? 'wx' : undefined;
+  saveOpts(); renderOptions(); regenerate(false);
+}
+function renderWx() {
+  const box = $('#wx');
+  if (!box) return;
+  const v = wxVerdict(course);
+  if (!v) { box.hidden = true; box.innerHTML = ''; return; }
+  const what = v.snowy ? '눈' : '비';
+  const temp = v.lo === null ? '' : v.lo === v.hi ? v.lo + '° · ' : v.lo + '~' + v.hi + '° · ';
+  let msg, btn = '';
+  if (v.wet && state.rain === 'rain') {
+    msg = '<b>' + wxTime(v.from) + '쯤 ' + what + ' 소식</b>이 있어서 실내랑 지붕 있는 곳으로 짰어요';
+    if (!shared) btn = '<button type="button" data-wx="sun">그래도 야외 포함</button>';
+  } else if (v.wet) {
+    msg = '<b>' + wxTime(v.from) + '쯤 ' + what + ' 소식</b>이 있어요';
+    if (!shared) btn = '<button type="button" data-wx="rain">실내로 바꾸기</button>';
+  } else if (state.rain === 'rain') {
+    msg = '코스 시간엔 <b>비 소식이 없어요</b>';
+    if (!shared) btn = '<button type="button" data-wx="sun">맑음으로 바꾸기</button>';
+  } else {
+    msg = '코스 시간엔 <b>비 소식이 없어요</b>';
+  }
+  const ic = v.wet ? (v.snowy ? WX_ICONS.snow : WX_ICONS.rain) : v.cloudy ? WX_ICONS.cloud : WX_ICONS.sun;
+  box.classList.toggle('wet', v.wet);
+  box.innerHTML = '<span class="wx-ic">' + ic + '</span><p class="wx-txt">' + msg + '<small>서울 ' + temp + '예보 MET Norway</small></p>' + btn;
+  box.hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-wx]');
+  if (!b) return;
+  state.rain = b.dataset.wx === 'rain' ? 'rain' : 'sun'; state.rainBy = 'me';
+  recentIds = []; saveOpts(); renderOptions(); regenerate(false);
+  toast(state.rain === 'rain' ? '실내 위주 코스로 바꿨어요' : '야외도 넣은 코스로 바꿨어요');
+});
+function loadWx() {
+  if (location.protocol === 'file:') return;
+  fetch('weather.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (d && Array.isArray(d.hours) && d.hours.length) { wxData = d; wxApply(); }
+  }).catch(() => {});
+}
+
 /* ================= this week's pop-ups and exhibitions (events.json, refreshed weekly) ================= */
 const NEWS_AREAS = ['성수', '홍대', '더현대', '한남'];
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -4140,7 +4227,10 @@ $('#opts').addEventListener('change', e => {
   if (t.type === 'radio' && OPT[t.name]) {
     const lk = t.closest('.chip.locked');
     if (lk) { const cur = document.getElementById('o-lv-' + state.lv); if (cur) cur.checked = true; toast(lockMsg(+lk.dataset.locked)); return; }
-    state[t.name] = t.value; recentIds = []; saveOpts(); updateMoreSummary(); regenerate(false);
+    state[t.name] = t.value;
+    if (t.name === 'rain') state.rainBy = 'me';
+    recentIds = []; saveOpts(); updateMoreSummary(); regenerate(false);
+    if (t.name !== 'rain') wxApply();
   }
 });
 $('#opts').addEventListener('click', e => {
@@ -4177,6 +4267,7 @@ renderStamped();
 if (returning) $('#app').classList.add('returning');
 if (!openShared()) regenerate(false);
 loadNews();
+loadWx();
 const startTab = (location.hash || '').replace('#', '');
 if (['map', 'news', 'saved'].includes(startTab)) switchTab(startTab);
 })();
