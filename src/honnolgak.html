@@ -489,7 +489,7 @@ a{color:inherit}
     <section class="tab" id="tab-course" role="tabpanel" aria-labelledby="tb-course">
       <div class="pad">
         <h1 class="hero" id="hero">오늘, <em>혼자</em><br>어디 갈까?</h1>
-        <p class="lede">혼자 가도 안 어색한 서울 명소 <span id="place-count">80</span>곳 중에서 지금 갈 만한 코스를 지하철 동선까지 짜 드려요. 다녀온 곳에 도장을 찍으면 혼놀 레벨이 올라가요.</p>
+        <p class="lede">혼자 가도 안 어색한 서울 명소 <span id="place-count">80</span>곳 중에서 지금 갈 만한 코스를 지하철 동선까지 짜 드려요. Lv.3까지는 바로 고를 수 있고, 다녀온 곳에 도장을 모으면 진짜 도전인 Lv.4·5가 열려요.</p>
         <button type="button" class="mylv" id="mylv"></button>
         <div class="cond">
           <p class="cond-sum" id="cond-sum"></p>
@@ -2636,9 +2636,12 @@ let favs = readStore(KEY_FAVS, null);
 if (favs === null) favs = readStore('honnolgak.seoul.favs.v1', []); /* carry over picks from the beta name */
 if (!Array.isArray(favs)) favs = [];
 favs = favs.filter(id => BY_ID[id]);
-/* 혼놀 도장: { placeId: 'YYYY-MM-DD' }. Level N opens once you hold LV_NEED[N-1] stamps from level N-1 places. */
+/* 혼놀 도장: { placeId: 'YYYY-MM-DD' }.
+   Lv.1–3 are open from the start; the real challenges unlock with stamps:
+   Lv.4 at 5 stamps from Lv.1–3 places (a Lv.3 place counts as 2), Lv.5 at 2 stamps from Lv.4 places,
+   혼놀 마스터 at 1 stamp from a Lv.5 place. */
 const KEY_STAMPS = 'honjanolja.stamps.v1';
-const LV_NEED = [0, 3, 2, 1, 1, 1];
+const LV4_NEED = 5, LV5_NEED = 2, MASTER_NEED = 1;
 let stamps = readStore(KEY_STAMPS, {});
 if (!stamps || typeof stamps !== 'object' || Array.isArray(stamps)) stamps = {};
 for (const id of Object.keys(stamps)) {
@@ -2646,12 +2649,14 @@ for (const id of Object.keys(stamps)) {
   else if (stamps[id] > todayKey()) stamps[id] = todayKey();
 }
 function stampCount(lv) { let n = 0; for (const id in stamps) if (BY_ID[id].lv === lv) n++; return n; }
-function myLevel() { let l = 1; while (l < 5 && stampCount(l) >= LV_NEED[l]) l++; return l; }
-function isMaster() { return myLevel() === 5 && stampCount(5) >= LV_NEED[5]; }
+function stampPoints() { let n = 0; for (const id in stamps) { const l = BY_ID[id].lv; if (l <= 3) n += l === 3 ? 2 : 1; } return n; }
+function myLevel() { return stampPoints() < LV4_NEED ? 3 : stampCount(4) < LV5_NEED ? 4 : 5; }
+function isMaster() { return myLevel() === 5 && stampCount(5) >= MASTER_NEED; }
 function lockMsg(lv) {
   const me = myLevel();
-  if (lv === me + 1) return 'Lv.' + me + ' 장소에 도장 ' + LV_NEED[me] + '개를 모으면 열려요 (지금 ' + stampCount(me) + '개)';
-  return 'Lv.' + (lv - 1) + '까지 깨야 열려요. 지금은 Lv.' + me + ' 도전 중이에요';
+  if (lv === 4) return '도장 ' + LV4_NEED + '개를 모으면 열려요. Lv.3 장소는 2개로 쳐요 (지금 ' + Math.min(stampPoints(), LV4_NEED) + '개)';
+  if (lv === 5 && me === 4) return 'Lv.4 장소에 도장 ' + LV5_NEED + '개를 모으면 열려요 (지금 ' + stampCount(4) + '개)';
+  return 'Lv.4부터 열어야 해요. 도장 ' + LV4_NEED + '개를 모으면 Lv.4가 열려요';
 }
 /* a saved course level above what is unlocked falls back to the highest open level */
 function clampLv() { if (pick('lv', state.lv).max > myLevel()) { state.lv = 'l' + myLevel(); return true; } return false; }
@@ -3054,9 +3059,11 @@ function stampBtn(id, cls) {
   return '<button type="button" class="' + cls + '" data-stamp="' + id + '" data-big="' + (big ? 1 : 0) + '" aria-pressed="' + !!stamps[id] + '"' + (big ? '' : ' aria-label="' + esc(p.short) + ' 다녀왔어요"') + '>' + STAMP_ICON + '<span>' + stampLabel(id, big) + '</span></button>';
 }
 function lvState(i) {
-  const me = myLevel(), need = LV_NEED[i], have = Math.min(stampCount(i), need);
-  if (i < me || (i === 5 && isMaster())) return '<span class="lv-state done">' + (i === 5 ? '마스터' : '깼어요') + '</span>';
-  if (i === me) return '<span class="lv-state now">도장 ' + have + '/' + need + '</span>';
+  const me = myLevel();
+  if (i === 5 && isMaster()) return '<span class="lv-state done">마스터</span>';
+  if (i <= me) return '<span class="lv-state done">열림</span>';
+  if (i === 4) return '<span class="lv-state now">도장 ' + Math.min(stampPoints(), LV4_NEED) + '/' + LV4_NEED + '</span>';
+  if (i === 5 && me === 4) return '<span class="lv-state now">Lv.4 도장 ' + Math.min(stampCount(4), LV5_NEED) + '/' + LV5_NEED + '</span>';
   return '<span class="lv-state">' + LOCK + '잠김</span>';
 }
 function ladderHTML() {
@@ -3070,14 +3077,24 @@ function renderMyLevel() {
   let title, sub, bar = '';
   if (isMaster()) {
     title = '혼놀 마스터 달성!';
-    sub = '도장 ' + total + '개 · 다섯 단계를 다 깼어요';
+    sub = '도장 ' + total + '개 · 모든 도전을 깼어요';
     for (let i = 0; i < 5; i++) bar += '<i class="on"></i>';
   } else {
-    const need = LV_NEED[me], have = Math.min(stampCount(me), need);
-    title = '내 혼놀 레벨 · ' + LEVELS[me].name;
+    let need, have;
+    if (me === 3) {
+      need = LV4_NEED; have = Math.min(stampPoints(), need);
+      title = '다음 도전 · Lv.4 ‘' + LEVELS[4].name + '’';
+      sub = total ? '도장 ' + have + '/' + need + ' · Lv.3 장소는 2개로 쳐요' : '다녀온 곳에 ‘다녀왔어요’를 눌러 도장 5개를 모으면 열려요 · Lv.3 장소는 2개로 쳐요';
+    } else if (me === 4) {
+      need = LV5_NEED; have = Math.min(stampCount(4), need);
+      title = '다음 도전 · Lv.5 ‘' + LEVELS[5].name + '’';
+      sub = 'Lv.4 장소 도장 ' + have + '/' + need + ' · 다 모으면 열려요';
+    } else {
+      need = MASTER_NEED; have = Math.min(stampCount(5), need);
+      title = '마지막 도전 · Lv.5 장소 도장 ' + need + '개';
+      sub = '찍으면 혼놀 마스터예요';
+    }
     for (let i = 0; i < need; i++) bar += '<i' + (i < have ? ' class="on"' : '') + '></i>';
-    sub = 'Lv.' + me + ' 장소 도장 ' + have + '/' + need + ' · ' + (me < 5 ? '다 모으면 Lv.' + (me + 1) + ' ‘' + LEVELS[me + 1].name + '’ 열려요' : '찍으면 혼놀 마스터예요');
-    if (!total) sub = '다녀온 곳에 ‘다녀왔어요’를 눌러 도장 ' + need + '개를 모으면 Lv.2가 열려요';
   }
   $('#mylv').innerHTML = '<span class="mylv-badge" aria-hidden="true"><small>Lv.</small>' + me + '</span>' +
     '<span class="mylv-body"><b>' + esc(title) + '</b><span class="mylv-bar" aria-hidden="true">' + bar + '</span><small>' + esc(sub) + '</small></span><span class="chev" aria-hidden="true"></span>';
@@ -3094,7 +3111,7 @@ function stampListHTML() {
 }
 function openLadder() {
   openSheet('<div class="about"><h2 id="sheet-title">내 혼놀 레벨</h2>' +
-    '<p class="s-tip">다녀온 곳에 ‘다녀왔어요’를 눌러 도장을 찍어요. 지금 레벨의 장소에 도장을 모으면 다음 레벨이 열리고, 그 레벨 장소가 코스에 들어가기 시작해요.</p>' +
+    '<p class="s-tip">Lv.1~3은 처음부터 골라 갈 수 있어요. 다녀온 곳에 ‘다녀왔어요’를 눌러 도장 5개를 모으면 진짜 도전인 Lv.4가 열리고(Lv.3 장소는 2개로 쳐요), Lv.4 장소 도장 2개면 Lv.5가 열려요.</p>' +
     '<ul class="lv-list">' + ladderHTML() + '</ul>' +
     '<h3>도장 찍은 곳 ' + Object.keys(stamps).length + '</h3>' + stampListHTML() + '</div>');
 }
@@ -3105,7 +3122,7 @@ function showLevelUp(lv) {
     '<div class="lvup-stamp" aria-hidden="true">' + (master ? '<small>HONJA</small><b class="long">MASTER</b>' : '<small>LEVEL UP</small><b>Lv.' + lv + '</b>') + '</div>' +
     '<h2 id="sheet-title">' + (master ? '혼놀 마스터 달성!' : 'Lv.' + lv + ' ‘' + esc(LEVELS[lv].name) + '’ 열렸어요') + '</h2>' +
     '<p>' + (master ? '다섯 단계를 다 깼어요. 이제 서울 어디든 혼자 갈 수 있어요.' : esc(LEVELS[lv].desc) + '도 이제 코스에 들어가요.') + '</p>' +
-    (master ? '' : '<p class="s-fine">다음 목표 · Lv.' + lv + ' 장소 도장 ' + LV_NEED[lv] + '개' + (lv < 5 ? '로 Lv.' + (lv + 1) + ' 열기' : '면 혼놀 마스터') + '</p>') +
+    (master ? '' : '<p class="s-fine">다음 목표 · Lv.' + lv + ' 장소 도장 ' + (lv === 4 ? LV5_NEED : MASTER_NEED) + '개' + (lv < 5 ? '로 Lv.' + (lv + 1) + ' 열기' : '면 혼놀 마스터') + '</p>') +
     '<div class="s-actions">' + (master ? '' : '<button type="button" class="btn primary" id="lvup-go">Lv.' + lv + ' 코스 뽑아 보기</button>') +
       '<button type="button" class="btn" id="lvup-ok">좋아요</button></div></div>';
   openSheet(html, () => {
@@ -3142,14 +3159,19 @@ function toggleStamp(id) {
     const dropMust = !!(state.must && BY_ID[state.must].lv > after);
     if (dropMust) state.must = null;
     if (clampLv() || dropMust) { saveOpts(); renderLvChips(); updateCond(); regenerate(false); }
-    toast('도장을 뺐어요. 다시 Lv.' + after + ' 도전 중이에요' + (dropMust ? ' · 꼭 넣을 곳도 뺐어요' : ''));
+    toast('도장을 뺐어요. Lv.' + before + ' 도전이 다시 잠겼어요' + (dropMust ? ' · 꼭 넣을 곳도 뺐어요' : ''));
     return;
   }
   if (!wasMaster && isMaster()) { showLevelUp(6); return; }
   if (after > before) { showLevelUp(after); return; }
   if (!on) { toast('도장을 뺐어요'); return; }
   const p = BY_ID[id], me = myLevel();
-  toast('도장 쾅! ' + p.short + (isMaster() ? '' : p.lv === me ? ' · Lv.' + me + ' 도장 ' + Math.min(stampCount(me), LV_NEED[me]) + '/' + LV_NEED[me] : p.lv > me ? ' · Lv.' + p.lv + ' 도장은 그 레벨이 열리면 쳐줘요' : ''));
+  let prog = '';
+  if (!isMaster()) {
+    if (me === 3 && p.lv <= 3) prog = ' · 도장 ' + Math.min(stampPoints(), LV4_NEED) + '/' + LV4_NEED + (p.lv === 3 ? ' (Lv.3은 2개!)' : '');
+    else if (me === 4 && p.lv === 4) prog = ' · Lv.4 도장 ' + Math.min(stampCount(4), LV5_NEED) + '/' + LV5_NEED;
+  }
+  toast('도장 쾅! ' + p.short + prog);
 }
 
 /* ================= backup code: 찜·도장 to another device, no account =================
@@ -3542,7 +3564,7 @@ function openAbout() {
       '<li>지하철역 위치는 서울 열린데이터광장의 지하철역 정보(공공누리 제1유형)를 썼어요.</li>' +
       '<li>운영시간·요금은 2026년 10월 기준 국가유산청·서울시·각 시설 안내와 보도 내용을 참고했어요. 공휴일 휴무는 반영하지 못했고, 바뀔 수 있으니 가기 전에 한 번 확인해 주세요.</li>' +
       '<li>궁궐·선정릉은 만 24세 이하 무료고, 국립현대미술관도 청소년·대학생 무료 혜택이 있어요. 코스 비용은 일반 요금으로 계산해요.</li>' +
-      '<li>다녀온 곳에 ‘다녀왔어요’를 누르면 도장이 찍혀요. 지금 레벨의 장소에 도장을 모으면 다음 혼놀 레벨이 열리고, 그 레벨 장소가 코스에 들어가요.</li>' +
+      '<li>다녀온 곳에 ‘다녀왔어요’를 누르면 도장이 찍혀요. Lv.1~3은 처음부터 열려 있고, 도장 5개(Lv.3 장소는 2개로 쳐요)를 모으면 Lv.4, Lv.4 장소 도장 2개면 Lv.5가 열려요.</li>' +
       '<li>코스에서 마음에 안 드는 곳은 ‘바꾸기’로 그곳만 다른 곳으로 바꿀 수 있어요. ‘공유’로 보낸 링크를 친구가 누르면 같은 코스가 그대로 열려요. 링크엔 코스와 출발역만 담기고, 내 위치에서 출발했다면 1km쯤 뭉갠 위치만 담겨요.</li>' +
       '<li>위쪽 돋보기로 장소 이름·동네·종류를 찾을 수 있어요. ‘무료’, ‘실내’로도 찾아져요.</li>' +
       '<li>위쪽 해·달 버튼으로 화면을 밝게, 어둡게, 검정으로 고를 수 있어요. 처음엔 기기 설정을 따라가요.</li>' +
