@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-17",
   "note": "이번 주 혼놀 소식. 매주 예약 작업이 src/EVENTS.md를 보고 고쳐요. src는 확인한 출처(화면엔 안 보여요).",
   "items": [
     {
@@ -38,17 +38,6 @@
       "place": "더현대 서울 지하 1층",
       "hours": "월–목 10:30–20시, 금–일 10:30–20:30",
       "solo": "우체국 콘셉트 팝업이에요.",
-      "q": "더현대 서울",
-      "src": "https://www.ftimes.kr/news/articleView.html?idxno=41351"
-    },
-    {
-      "id": "thehyundai-kimyeonkoung2",
-      "area": "더현대",
-      "kind": "팝업",
-      "name": "신인감독 김연경2 팝업",
-      "start": "2026-12-05",
-      "end": "2026-12-16",
-      "place": "더현대 서울 5층",
       "q": "더현대 서울",
       "src": "https://www.ftimes.kr/news/articleView.html?idxno=41351"
     },
