@@ -7,7 +7,7 @@ const tmp = path.join(require('os').tmpdir(), 'honja_smoke_' + process.pid + '.j
 fs.writeFileSync(tmp, js);
 let E;
 try { E = require(tmp); } catch (e) { console.error('SCRIPT ERROR', e); process.exit(1); } finally { fs.unlinkSync(tmp); }
-const { PLACES, SOLO_TAGS, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn } = E;
+const { PLACES, SOLO_TAGS, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn, breakOn } = E;
 const SOLO = Object.fromEntries((SOLO_TAGS || []).map(t => [t.id, t]));
 const bad = [];
 const ids = new Set();
@@ -25,6 +25,8 @@ for (const p of PLACES) {
     if (!H.s && !H.seasons) bad.push(p.id + ' hours without s');
     if (H.dow) for (const d of Object.keys(H.dow)) if (!/^[0-6]$/.test(d) || !isRange(H.dow[d])) bad.push(p.id + ' hours.dow ' + d);
     if (H.m && !(H.m.length === 2 && H.m.every(x => x >= 1 && x <= 12))) bad.push(p.id + ' hours.m');
+    if (H.b && !isRange(H.b)) bad.push(p.id + ' hours.b');
+    if (H.bDow) for (const d of Object.keys(H.bDow)) if (!/^[0-6]$/.test(d) || (H.bDow[d] !== null && !isRange(H.bDow[d]))) bad.push(p.id + ' hours.bDow ' + d);
     if (H.seasons) for (const s of H.seasons) if (!(s.length === 4 && s[0] >= 1 && s[1] <= 12 && isRange([s[2], s[3]]))) bad.push(p.id + ' seasons');
   }
   if (p.solo) {
@@ -75,6 +77,8 @@ for (let i = 0; i < 400; i++) {
     const h = hoursOn(s.p, c.o.date);
     if (!h) bad.push('closed place in course: ' + s.p.id);
     else if (s.begin < h[0] || s.end > h[1] + 1) bad.push('outside hours: ' + s.p.id + ' ' + s.begin + '-' + s.end + ' vs ' + h);
+    const b = breakOn(s.p, c.o.date);
+    if (b && s.begin < b[1] && s.end > b[0] + 1) bad.push('during break: ' + s.p.id + ' ' + s.begin + '-' + s.end + ' vs ' + b);
     if ((s.travel.mode === 'walk' && s.travel.min > 25) || s.travel.min > 45) bad.push('long leg to ' + s.p.id);
     if (s.end > 1390) bad.push('too late ' + s.p.id);
   }

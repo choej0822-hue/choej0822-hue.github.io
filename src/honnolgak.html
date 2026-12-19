@@ -647,6 +647,7 @@ const LEVELS = [null,
 ];
 /* hours: s = [open, close] in minutes after midnight (or summer when m is set), w = winter, m = summer months,
    sWe / wWe = weekend overrides, dow = per-weekday overrides (0 = Sun), seasons = [monthFrom, monthTo, open, close] list.
+   b = break time [from, to] when the place shuts for a while (e.g. 15:00–17:00), bDow = per-weekday break overrides (null = no break that day).
    closed: list of { d: weekday, n: [nth occurrences] }. lastEntry: minutes before closing when entry stops.
    tags: sunset = good at dusk, night = fine after dark, day = must be done before sunset (hills, trails).
    solo: confirmed 혼놀 notes from reports, ids from SOLO_TAGS (e.g. solo: ['seat', 'quiet']). */
@@ -2109,8 +2110,8 @@ const PLACES = [
     tip: '닭 육수 라멘으로 이름난 집이에요. 바 자리라 혼자 와도 편하고, 식사 시간엔 줄이 있을 수 있어요.', q: '오레노라멘 합정 본점' },
   { id: 'ramura_mangwon', name: '라무라', short: '라무라', area: '합정', cat: 'food', meal: true, lat: 37.5498, lon: 126.9086,
     stay: 40, min: 25, cost: 12000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [690, 1260] },
-    info: '11:30–21시 · 15–17:30 쉬는 시간 · 다찌 자리',
+    hours: { s: [690, 1260], b: [900, 1050] },
+    info: '11:30–21시 · 다찌 자리',
     tip: '다찌 자리가 있어 혼자 먹기 좋아요. 오후 쉬는 시간을 피해서 가세요.', q: '라무라 합정' },
   { id: 'sesangkkeut_ramen', name: '세상끝의 라멘', short: '세상끝의 라멘', area: '홍대', cat: 'food', meal: true, lat: 37.5516, lon: 126.9152,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
@@ -2129,8 +2130,8 @@ const PLACES = [
     tip: '짜장면·짬뽕 한 그릇 혼자 먹기 좋은 중식당이에요.', q: '청화원 신촌' },
   { id: 'soba_lab_sinchon', name: '소바연구소 신촌', short: '소바연구소', area: '신촌', cat: 'food', meal: true, lat: 37.5588, lon: 126.9394,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [690, 1260] },
-    info: '11:30–21시 · 15–17시 쉬는 시간',
+    hours: { s: [690, 1260], b: [900, 1020] },
+    info: '11:30–21시',
     tip: '소바 한 그릇 가볍게 먹기 좋아요. 오후 쉬는 시간을 피해서 가세요.', q: '소바연구소 신촌' },
   { id: 'marid_milktea', name: '마리드 로얄 밀크티', short: '마리드', area: '신촌', cat: 'food', cafe: true, lat: 37.5591, lon: 126.9347,
     stay: 60, min: 30, cost: 7000, lv: 1, indoor: true, moods: ['heal', 'think', 'vibe'],
@@ -2149,8 +2150,8 @@ const PLACES = [
     tip: '층이 여러 개라 조용한 자리를 골라 앉기 좋아요. 늦게까지 열어요.', q: '렛미얼론 신촌' },
   { id: 'tonje_sungshin', name: '톤제', short: '톤제', area: '성신여대', cat: 'food', meal: true, lat: 37.5899, lon: 127.0196,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [660, 1200], sWe: [660, 930] }, closed: [{ d: 1 }],
-    info: '화–금 11–20시 · 15:30–17시 쉬는 시간 · 토–일 11–15:30 · 월요일 휴무 · 키오스크',
+    hours: { s: [660, 1200], sWe: [660, 930], b: [930, 1020] }, closed: [{ d: 1 }],
+    info: '화–금 11–20시 · 토–일 11–15:30 · 월요일 휴무 · 키오스크',
     tip: '키오스크로 주문하고 바 자리에 앉으면 돼서 혼밥이 편해요.', q: '톤제 성신여대' },
   { id: 'guwol_cafe', name: '카페 구월', short: '카페 구월', area: '성신여대', cat: 'food', cafe: true, lat: 37.5896, lon: 127.0196,
     stay: 60, min: 30, cost: 6500, lv: 1, indoor: true, moods: ['heal', 'think', 'vibe'],
@@ -2159,8 +2160,8 @@ const PLACES = [
     tip: '성신여대 근처에서 혼자 쉬어 가기 좋은 카페예요.', q: '카페 구월 성신여대' },
   { id: 'choramen_konkuk', name: '초라멘 건대', short: '초라멘', area: '건대', cat: 'food', meal: true, lat: 37.5452, lon: 127.0689,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [690, 1170] }, closed: [{ d: 1 }],
-    info: '11:30–19:30 (토요일 기준, 주문은 19:20까지) · 15–17시 쉬는 시간 · 월요일 휴무 · 바 10석 · 키오스크',
+    hours: { s: [690, 1170], b: [900, 1020] }, closed: [{ d: 1 }],
+    info: '11:30–19:30 (토요일 기준, 주문은 19:20까지) · 월요일 휴무 · 바 10석 · 키오스크',
     tip: '바 자리 10석뿐인 작은 라멘집이라 혼자 오기 딱 좋아요.', q: '초라멘 건대' },
   { id: 'otaru_soba', name: '오타루 소바우동', short: '오타루', area: '문래', cat: 'food', meal: true, lat: 37.5168, lon: 126.8891,
     stay: 40, min: 25, cost: 10000, lv: 2, indoor: true, moods: ['taste'],
@@ -2169,8 +2170,8 @@ const PLACES = [
     tip: '소바·우동 한 그릇 집이라 혼자 들르기 편해요.', q: '오타루 소바우동 문래' },
   { id: 'myeongnang_makguksu', name: '명랑막국수', short: '명랑막국수', area: '문래', cat: 'food', meal: true, lat: 37.5156, lon: 126.8944,
     stay: 40, min: 25, cost: 10000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [690, 1200] }, closed: [{ d: 0 }, { d: 6 }],
-    info: '평일 11:30–20시 · 15–17시 쉬는 시간 · 주말 휴무 · 2층',
+    hours: { s: [690, 1200], b: [900, 1020] }, closed: [{ d: 0 }, { d: 6 }],
+    info: '평일 11:30–20시 · 주말 휴무 · 2층',
     tip: '평일에만 여는 막국수집이에요. 점심에 혼자 가볍게 먹기 좋아요.', q: '명랑막국수 문래' },
   { id: 'shabuchon_times', name: '샤브촌 타임스퀘어점', short: '샤브촌', area: '영등포', cat: 'food', meal: true, lat: 37.5170, lon: 126.9036,
     stay: 40, min: 25, cost: 15000, lv: 2, indoor: true, moods: ['taste'],
@@ -2204,13 +2205,13 @@ const PLACES = [
     tip: '혼자 앉는 자리가 많고 1인 냄비로 먹을 수 있어서 혼밥하기 편해요.', q: '꽃마름 마곡나루역점' },
   { id: 'ginza_ryoko_magok', name: '긴자료코 마곡점', short: '긴자료코', area: '마곡', cat: 'food', meal: true, lat: 37.5681, lon: 126.8254,
     stay: 40, min: 25, cost: 12000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [660, 1260], dow: { 6: [660, 1020] } }, closed: [{ d: 0 }],
-    info: '평일 11–21시 · 15–17시 쉬는 시간 · 토 11–17시 · 일요일 휴무 · 키오스크 · 바 자리',
+    hours: { s: [660, 1260], dow: { 6: [660, 1020] }, b: [900, 1020], bDow: { 6: null } }, closed: [{ d: 0 }],
+    info: '평일 11–21시 · 토 11–17시 · 일요일 휴무 · 키오스크 · 바 자리',
     tip: '주방이 보이는 일자 바 자리라 혼자 오기 편해요.', q: '긴자료코 마곡점' },
   { id: 'kyushu_ramen_magok', name: '큐슈울트라아멘 마곡나루역점', short: '큐슈울트라아멘', area: '마곡', cat: 'food', meal: true, lat: 37.5691, lon: 126.8278,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [660, 1290], sWe: [660, 1230] },
-    info: '평일 11–21:30 · 주말 20:30까지 · 15–16시 쉬는 시간 · 다찌 자리 · 1인 세트',
+    hours: { s: [660, 1290], sWe: [660, 1230], b: [900, 960] },
+    info: '평일 11–21:30 · 주말 20:30까지 · 다찌 자리 · 1인 세트',
     tip: '다찌 자리가 있고 1인 세트가 있어서 혼자 먹기 좋아요.', q: '큐슈울트라아멘 마곡나루역점' },
   { id: 'tantan_magok', name: '탄탄면공방 마곡나루점', short: '탄탄면공방', area: '마곡', cat: 'food', meal: true, lat: 37.5681, lon: 126.8259,
     stay: 40, min: 25, cost: 10000, lv: 2, indoor: true, moods: ['taste'],
@@ -2229,8 +2230,8 @@ const PLACES = [
     tip: '조용하고 늦게까지 열어서 혼자 공부하거나 쉬기 좋아요.', q: '비엔나커피하우스 마곡' },
   { id: 'ia_sushi_yongsan', name: '이아초밥 용산점', short: '이아초밥', area: '용산', cat: 'food', meal: true, lat: 37.5318, lon: 126.9721,
     stay: 40, min: 25, cost: 18000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [690, 1320] },
-    info: '11:30–22시 · 15:30–17시 쉬는 시간 · 회전초밥 · 지하',
+    hours: { s: [690, 1320], b: [930, 1020] },
+    info: '11:30–22시 · 회전초밥 · 지하',
     tip: '회전초밥이라 바 자리에서 혼자 먹고 싶은 만큼만 먹을 수 있어요.', q: '이아초밥 용산점' },
   { id: 'iyeo_gomtang', name: '이여곰탕', short: '이여곰탕', area: '용산', cat: 'food', meal: true, lat: 37.5314, lon: 126.9704,
     stay: 40, min: 25, cost: 13000, lv: 2, indoor: true, moods: ['taste'],
@@ -2284,8 +2285,8 @@ const PLACES = [
     tip: '24시간 여는 조용한 라운지 카페라 혼자 작업하거나 쉬기 좋아요.', q: '더 노벰버 라운지 강남역KG타워점' },
   { id: 'tendon_yotsuya', name: '텐동 요츠야', short: '텐동 요츠야', area: '샤로수길', cat: 'food', meal: true, lat: 37.4784, lon: 126.9566,
     stay: 40, min: 25, cost: 12000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [700, 1250] }, closed: [{ d: 1 }],
-    info: '11:40–20:50 · 15–16:30 쉬는 시간 · 월요일 휴무 · 바 자리 · 대기가 자주 있어요',
+    hours: { s: [700, 1250], b: [900, 990] }, closed: [{ d: 1 }],
+    info: '11:40–20:50 · 월요일 휴무 · 바 자리 · 대기가 자주 있어요',
     tip: '바 자리 텐동집이라 혼자 오는 손님이 많아요.', q: '텐동 요츠야 샤로수길' },
   { id: 'mensho_ramen', name: '멘쇼우라멘', short: '멘쇼우라멘', area: '샤로수길', cat: 'food', meal: true, lat: 37.4791, lon: 126.9556,
     stay: 40, min: 25, cost: 11000, lv: 2, indoor: true, moods: ['taste'],
@@ -2299,13 +2300,13 @@ const PLACES = [
     tip: '혼밥 손님에 맞춘 김밥집이에요. 바 자리에서 빠르게 한 끼 하기 좋아요.', q: '라밥 서울대입구역점' },
   { id: 'gokuten_jamsil', name: '고쿠텐 잠실새내점', short: '고쿠텐', area: '잠실새내', cat: 'food', meal: true, lat: 37.5101, lon: 127.0801,
     stay: 40, min: 25, cost: 13000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [660, 1260], sWe: [660, 1230] },
-    info: '11–21시 · 주말 20:30까지 · 15–17시 쉬는 시간 · 고쿠텐동 1.3만원 · 바 자리',
+    hours: { s: [660, 1260], sWe: [660, 1230], b: [900, 1020] },
+    info: '11–21시 · 주말 20:30까지 · 고쿠텐동 1.3만원 · 바 자리',
     tip: '바 자리가 있는 텐동집이에요. 식사 시간엔 대기가 있을 수 있어요.', q: '고쿠텐 잠실새내점' },
   { id: 'hunji_jamsil', name: '훈지', short: '훈지', area: '잠실새내', cat: 'food', meal: true, lat: 37.5097, lon: 127.0833,
     stay: 40, min: 25, cost: 10000, lv: 2, indoor: true, moods: ['taste'],
-    hours: { s: [660, 1230] }, closed: [{ d: 1 }],
-    info: '11–20:30 · 15–17시 쉬는 시간 · 월요일 휴무 · 아부라소바 1만원 · 바 자리',
+    hours: { s: [660, 1230], b: [900, 1020] }, closed: [{ d: 1 }],
+    info: '11–20:30 · 월요일 휴무 · 아부라소바 1만원 · 바 자리',
     tip: '사장님 혼자 하는 작은 아부라소바집이에요. 자리는 적지만 금방 돌아요.', q: '훈지 잠실새내' },
   { id: 'dongne_udon_jamsil', name: '동네우동집', short: '동네우동집', area: '잠실새내', cat: 'food', meal: true, lat: 37.5079, lon: 127.0863,
     stay: 40, min: 25, cost: 8000, lv: 2, indoor: true, moods: ['taste'],
@@ -2474,6 +2475,14 @@ function hoursOn(p, date) {
   let r = summer ? H.s : (H.w || H.s);
   if (weekend) r = (summer ? H.sWe : H.wWe) || r;
   return r;
+}
+/* break time on that day, or null */
+function breakOn(p, date) {
+  const H = p.hours;
+  if (!H || !H.b) return null;
+  const d = date.getDay();
+  if (H.bDow && d in H.bDow) return H.bDow[d];
+  return H.b;
 }
 /* Han river centre line, west to east (상암–가양, 합정, 반포, 잠실 stretches re-aligned after QA: pins sat in the water) */
 const HAN = [
@@ -2769,10 +2778,13 @@ function buildCourse(o) {
       /* no 25-minute-plus walks and no 45-minute-plus hops in a day out */
       if (soft && ((tr.mode === 'walk' && tr.min > 25) || tr.min > 45)) continue;
       const arrive = t + tr.min;
-      const begin = Math.max(arrive, hrs[0]);
+      let begin = Math.max(arrive, hrs[0]);
+      /* shut for a break: start after it, or leave before it starts */
+      const brk = breakOn(p, o.date);
+      if (brk && begin >= brk[0] && begin < brk[1]) begin = brk[1];
       const wait = begin - arrive;
       if (soft && wait > 20) continue;
-      const close = hrs[1];
+      const close = brk && begin < brk[0] ? brk[0] : hrs[1];
       if (soft && p.lastEntry && begin > close - p.lastEntry) continue;
       const tg = p.tags || [];
       const outdoor = !p.indoor && !p.covered;
@@ -2927,7 +2939,7 @@ const SOLO_TAGS = [
 const SOLO_BY_ID = Object.fromEntries(SOLO_TAGS.map(t => [t.id, t]));
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { PLACES, SOLO_TAGS, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn, travel, tripOf, courseNotes, fmtTime, METRO, sunsetOn, josa };
+  module.exports = { PLACES, SOLO_TAGS, OPT, DEFAULTS, buildCourse, resolveOpts, hoursOn, breakOn, travel, tripOf, courseNotes, fmtTime, METRO, sunsetOn, josa };
 }
 if (!HAS_DOM) return;
 
@@ -3646,7 +3658,8 @@ function todayHoursText(p, date) {
   const h = hoursOn(p, date || new Date());
   if (!h) return '휴무';
   if (h[0] === 0 && h[1] >= 1440) return '상시';
-  return fmtTime(h[0]) + '–' + (h[1] >= 1440 ? '24:00' : fmtTime(h[1]));
+  const b = breakOn(p, date || new Date());
+  return fmtTime(h[0]) + '–' + (h[1] >= 1440 ? '24:00' : fmtTime(h[1])) + (b ? ' (쉬는 시간 ' + fmtTime(b[0]) + '–' + fmtTime(b[1]) + ')' : '');
 }
 function openPlace(id, at) {
   const p = BY_ID[id]; if (!p) return;
